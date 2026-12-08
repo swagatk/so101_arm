@@ -222,3 +222,7 @@ Managed Windows security policies (such as AppLocker) or running from a network 
 
 ### `COM` Ports Changed After Reconnecting
 Windows may assign different `COM` port numbers if you plug the USB cables into different ports. Re-run `python -m lerobot.scripts.lerobot_find_port` to verify the current port assignments before calibrating or teleoperating.
+
+---
+## Camera Setup and recording dataset
+Refer to [this](./camera_setup.md) page
