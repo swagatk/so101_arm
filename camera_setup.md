@@ -23,9 +23,13 @@ Open **PowerShell** in this project root (`so101_arm`) and activate the `lerobot
 conda activate lerobot
 ```
 
-*(Because `lerobot` is installed into the Conda environment via `pip install -e ".[feetech]"`, `python -m lerobot.scripts.*` works from any folder. Running from the `so101_arm` root lets you call `utilities\preview_camera.py`, `utilities\view_episode.py`, and `utilities\debug_teleop.py` directly.)*
+*(Because `lerobot` is installed into the Conda environment via `pip install -e ".[feetech,deepdiff-dep]"` or `pip install lerobot[deepdiff-dep]`, `python -m lerobot.scripts.*` works from any folder. Running from the `so101_arm` root lets you call `utilities\preview_camera.py`, `utilities\view_episode.py`, and `utilities\debug_teleop.py` directly.)*
 
 Verify these tools and packages are available:
+* **`lerobot[deepdiff-dep]` (`deepdiff`):** Required by LeRobot for feature-schema validation when resuming recordings (`--resume=true`) or editing/merging datasets (`lerobot_edit_dataset`). Install if missing:
+  ```powershell
+  pip install lerobot[deepdiff-dep]
+  ```
 * **`av` (PyAV):** Used by LeRobot to encode chunked AV1 `.mp4` videos and by `utilities\view_episode.py` to decode and extract individual episode clips without relying on `ffmpeg.exe`.
 * **`opencv-python-headless`, `pillow`, and `tkinter`:** Used for UVC webcam capture and the live alignment window in `utilities\preview_camera.py`.
 * **`pynput`:** Captures keyboard controls (such as **Right Arrow `→`**, **Left Arrow `←`**, and **`ESC`**) during episode recording.
@@ -111,8 +115,10 @@ python -m lerobot.scripts.lerobot_record `
 | `--dataset.reset_time_s=15` | Countdown duration (seconds) between episodes to reset the arm and object. |
 | `--dataset.single_task="..."` | Natural-language task prompt saved into `meta/tasks.parquet` for every recorded episode. |
 | `--dataset.push_to_hub=false` | Keeps the dataset local instead of uploading to Hugging Face Hub when recording finishes. |
-| `--dataset.root=<path>` *(optional)* | Custom output directory (e.g., `--dataset.root=Z:\lerobot\datasets\so101_pick_place_v1`) overriding the default `%USERPROFILE%\.cache\huggingface\lerobot` cache folder. |
-| `--resume=true` *(optional)* | Appends more episodes to an existing `--dataset.repo_id` dataset instead of failing because the folder already exists. |
+| `--dataset.root=<path>` *(optional; **required** with `--resume=true`)* | Full path to the dataset folder (e.g., `--dataset.root="$env:USERPROFILE\.cache\huggingface\lerobot\local\so101_pick_place_v1"`). Required whenever `--resume=true` is used. |
+| `--dataset.no_stamp=true` *(optional)* | Prevents LeRobot from automatically appending a `_YYYYMMDD_HHMMSS` timestamp suffix to `--dataset.repo_id`. |
+| `--play_sounds=false` *(optional)* | Disables spoken/audio TTS announcements during recording and reset phases. |
+| `--resume=true` *(optional)* | Appends `--dataset.num_episodes` **additional** episodes to an existing local dataset. Requires `pip install lerobot[deepdiff-dep]` and must be paired with `--dataset.root="<full_path_to_existing_dataset>"` (matching the exact timestamped folder name on disk). |
 
 > **PowerShell Multiline Tip:** Ensure there is **no trailing space** after each backtick (`` ` ``) at the end of a line.
 
@@ -176,7 +182,7 @@ python -m lerobot.scripts.lerobot_edit_dataset `
 ---
 
 ### 5.3 Merge Multiple Clean Datasets (`merge`)
-Combine separate recording sessions (recorded with identical camera keys, resolution, FPS, and robot features) into one unified training dataset:
+Combine separate recording sessions (recorded with identical camera keys, resolution, FPS, and robot features) into one unified training dataset. Ensure `pip install lerobot[deepdiff-dep]` is installed first so LeRobot can validate feature schemas across batches:
 
 ```powershell
 python -m lerobot.scripts.lerobot_edit_dataset `
@@ -247,3 +253,4 @@ Once logged in, if you use `<YOUR_HF_USERNAME>/<dataset_name>` instead of `local
 | Right Arrow (`→`) does not end episodes early | PowerShell window lacks focus or `pynput` is missing | Click inside the PowerShell window during recording and confirm `pynput` is installed |
 | `ffmpeg` crashes with exit code `3221225785` (`0xC0000139`) or Windows Media Player cannot open AV1 chunks | Conda `ffmpeg.exe` DLL mismatch and missing Windows AV1 Store codec | Use `python utilities\view_episode.py`, which extracts clips via Python's `av` (PyAV) package and opens them in VLC |
 | `403 Forbidden` when calling `push_to_hub()` | Pushing under the `local/...` namespace or using a Read-only Hugging Face token | Set `repo_id='<YOUR_HF_USERNAME>/<dataset_name>'` and authenticate with a **Write** token |
+| Missing `deepdiff` error when resuming or merging datasets | Optional `deepdiff-dep` extra not installed in `lerobot` | Run `pip install lerobot[deepdiff-dep]` in the `(lerobot)` environment |

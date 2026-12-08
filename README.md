@@ -57,15 +57,17 @@ Confirm it prints version information without a "not recognized" error.
 
 ## Step 3: Clone and Install LeRobot with Feetech Support
 
-With the `(lerobot)` Conda environment active, clone the LeRobot repository into a user-writable folder and install it with the `feetech` extra:
+With the `(lerobot)` Conda environment active, clone the LeRobot repository into a user-writable folder and install it with the `feetech` and `deepdiff-dep` extras (`deepdiff-dep` is required later when resuming recordings or merging datasets):
 
 ```powershell
 git clone https://github.com/huggingface/lerobot.git
 cd lerobot
-pip install -e ".[feetech]"
+pip install -e ".[feetech,deepdiff-dep]"
 ```
 
-> **Note:** If `git` is not installed on your laptop, download the repository as a ZIP from [github.com/huggingface/lerobot](https://github.com/huggingface/lerobot), extract it to a user folder, and `cd` into the extracted directory before running `pip install -e ".[feetech]"`.
+*(If LeRobot is already installed without `deepdiff-dep`, run `pip install lerobot[deepdiff-dep]` inside the `(lerobot)` environment.)*
+
+> **Note:** If `git` is not installed on your laptop, download the repository as a ZIP from [github.com/huggingface/lerobot](https://github.com/huggingface/lerobot), extract it to a user folder, and `cd` into the extracted directory before running `pip install -e ".[feetech,deepdiff-dep]"`.
 
 **Verification:**
 
