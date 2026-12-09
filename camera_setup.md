@@ -83,18 +83,50 @@ python -m lerobot.scripts.lerobot_record `
   --robot.type=so101_follower `
   --robot.port=COM6 `
   --robot.id=my_so101_follower `
-  --robot.cameras='{ top: {type: opencv, index_or_path: 2, width: 640, height: 480, fps: 30}, wrist: {type: opencv, index_or_path: 1, width: 640, height: 480, fps: 30} }' `
+  --robot.num_read_retries=40 `
+  --robot.max_relative_target=10 `
+  --robot.position_p_coefficient=12 `
+  --robot.cameras='{ top: {type: opencv, index_or_path: 2, width: 640, height: 480, fps: 30, fourcc: MJPG, backend: DSHOW}, wrist: {type: opencv, index_or_path: 1, width: 640, height: 480, fps: 30, fourcc: MJPG, backend: DSHOW} }' `
   --teleop.type=so101_leader `
   --teleop.port=COM7 `
   --teleop.id=my_so101_leader `
+  --teleop.num_read_retries=20 `
   --display_data=false `
-  --dataset.repo_id=local/so101_pick_place_v1 `
-  --dataset.num_episodes=50 `
+  --dataset.repo_id=local/so101_pick_place_task1 `
+  --dataset.num_episodes=10 `
   --dataset.episode_time_s=60 `
   --dataset.reset_time_s=15 `
   --dataset.single_task="Pick up the cube and place it in the green box" `
   --dataset.push_to_hub=false `
   --play_sounds=false
+```
+
+### Resume Adding Episodes to an Existing Dataset (`--resume=true`)
+When resuming, `--dataset.root` must point to the **exact dataset subfolder** containing `meta\info.json` (include `\local\<dataset_name>` and omit any trailing backslash `\`, **not** the parent `.cache\huggingface\lerobot` folder):
+
+```powershell
+python -m lerobot.scripts.lerobot_record `
+  --robot.type=so101_follower `
+  --robot.port=COM6 `
+  --robot.id=my_so101_follower `
+  --robot.num_read_retries=40 `
+  --robot.max_relative_target=25 `
+  --robot.position_p_coefficient=12 `
+  --robot.cameras='{ top: {type: opencv, index_or_path: 2, width: 640, height: 480, fps: 30, fourcc: MJPG, backend: DSHOW}, wrist: {type: opencv, index_or_path: 1, width: 640, height: 480, fps: 30, fourcc: MJPG, backend: DSHOW} }' `
+  --teleop.type=so101_leader `
+  --teleop.port=COM7 `
+  --teleop.id=my_so101_leader `
+  --teleop.num_read_retries=20 `
+  --display_data=false `
+  --dataset.repo_id=local/so101_pick_place_task1 `
+  --dataset.root="$env:USERPROFILE\.cache\huggingface\lerobot\local\so101_pick_place_task1_20261208_153157" `
+  --dataset.num_episodes=10 `
+  --dataset.episode_time_s=60 `
+  --dataset.reset_time_s=15 `
+  --dataset.single_task="Pick up the cube and place it in the green box" `
+  --dataset.push_to_hub=false `
+  --play_sounds=false `
+  --resume=true
 ```
 
 ### `lerobot_record` Argument Reference
@@ -104,10 +136,14 @@ python -m lerobot.scripts.lerobot_record `
 | `--robot.type=so101_follower` | Selects the SO-101 follower robot driver. |
 | `--robot.port=COM6` | Serial `COM` port connected to the follower arm. |
 | `--robot.id=my_so101_follower` | Loads the follower calibration file (`my_so101_follower.json`). |
-| `--robot.cameras='{ ... }'` | YAML dictionary defining each camera stream (`top` and `wrist`, stored in the dataset as `observation.images.top` and `observation.images.wrist`) with `type: opencv`, `index_or_path`, `width`, `height`, and `fps`. Wrap in **single quotes (`'...'`)** in PowerShell so braces and spaces are passed intact. |
+| `--robot.num_read_retries=40` | Expands the serial `sync_read` retry window (~2 s instead of the default 2 retries) so brief ~0.8 s servo-bus or USB-hub glitches do not abort an episode mid-recording. |
+| `--robot.max_relative_target=10` | Caps per-frame joint step jumps (`10°` on arm joints; `10%` on the `0–100` gripper) to prevent high stall-current spikes from tripping the DC power brick. Raise to `25` if gripper clamping warnings (`Relative goal position magnitude had to be clamped to be safe`) feel too conservative. |
+| `--robot.position_p_coefficient=12` | Slightly softens servo proportional gain (from default `16` to `12`) to reduce peak current draw during rapid lifts while maintaining accurate tracking. |
+| `--robot.cameras='{ ... }'` | YAML dictionary defining `top` and `wrist` camera streams (`observation.images.top` / `observation.images.wrist`). Always include `fourcc: MJPG, backend: DSHOW` on Windows so DirectShow enables hardware MJPEG compression on shared USB hubs (the default `ANY`/`MSMF` backend ignores `MJPG`). Wrap in **single quotes (`'...'`)** in PowerShell. |
 | `--teleop.type=so101_leader` | Selects the SO-101 leader teleoperator driver. |
 | `--teleop.port=COM7` | Serial `COM` port connected to the leader arm. |
 | `--teleop.id=my_so101_leader` | Loads the leader calibration file (`my_so101_leader.json`). |
+| `--teleop.num_read_retries=20` | Increases serial read retries on the leader arm over shared USB hubs. |
 | `--display_data=false` | Disables launching the `rerun.exe` GUI viewer (prevents AppLocker `Access is denied` errors). |
 | `--dataset.repo_id=local/so101_pick_place_v1` | Dataset identifier in `<namespace>/<name>` format. Saved locally under `%USERPROFILE%\.cache\huggingface\lerobot\local\so101_pick_place_v1` unless `--dataset.root` is set. |
 | `--dataset.num_episodes=50` | Total number of episodes to record in this session. |
@@ -254,3 +290,6 @@ Once logged in, if you use `<YOUR_HF_USERNAME>/<dataset_name>` instead of `local
 | `ffmpeg` crashes with exit code `3221225785` (`0xC0000139`) or Windows Media Player cannot open AV1 chunks | Conda `ffmpeg.exe` DLL mismatch and missing Windows AV1 Store codec | Use `python utilities\view_episode.py`, which extracts clips via Python's `av` (PyAV) package and opens them in VLC |
 | `403 Forbidden` when calling `push_to_hub()` | Pushing under the `local/...` namespace or using a Read-only Hugging Face token | Set `repo_id='<YOUR_HF_USERNAME>/<dataset_name>'` and authenticate with a **Write** token |
 | Missing `deepdiff` error when resuming or merging datasets | Optional `deepdiff-dep` extra not installed in `lerobot` | Run `pip install lerobot[deepdiff-dep]` in the `(lerobot)` environment |
+| Follower disconnects mid-episode (`Failed to sync read 'Present_Position' ... Operation timed out`) | Transient ~0.8 s servo-bus brownout (current spike or loose 3-pin wire at Motor 1) + uncompressed USB hub camera traffic | Reseat the 3-pin cable at Motor 1/controller board, add `fourcc: MJPG, backend: DSHOW` to `--robot.cameras`, and pass `--robot.num_read_retries=40 --robot.max_relative_target=10 --robot.position_p_coefficient=12 --teleop.num_read_retries=20` |
+| `WARNING ... Relative goal position magnitude had to be clamped to be safe` on `gripper` | Normal `0–100%` gripper step-limiting from `--robot.max_relative_target=10` during fast squeezes or while holding a solid object | Safe to ignore; raise `--robot.max_relative_target=25` if you want faster gripper snaps and fewer warnings |
+| PowerShell prompt hangs after a recording error and ignores `Ctrl+C` | Background camera / `pynput` threads stay alive if `robot.disconnect()` fails, holding `COM` ports and cameras locked | Open a new PowerShell tab (`+`) and run `Stop-Process -Name python -Force -ErrorAction SilentlyContinue`, then close the stuck tab |
