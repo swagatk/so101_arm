@@ -3,6 +3,10 @@
 import ast
 import json
 import shutil
+import subprocess
+import sys
+import time
+import types
 from pathlib import Path
 
 import pytest
@@ -162,3 +166,125 @@ def test_resume_batch_size():
     assert choose(32, 32, None) == 32  # L4 -> T4: fits, unchanged
     assert choose(16, 48, None) == 16  # T4 -> L4: unchanged
     assert choose(32, 48, 8) == 8  # explicit setting wins
+
+
+# --- Step 6 run with a fake training process and a fake google.colab ---
+
+FAKE_TRAINER = """
+import shutil, sys
+from pathlib import Path
+root, template, mode = Path(sys.argv[1]), Path(sys.argv[2]), sys.argv[3]
+print("training started", flush=True)
+if mode != "crash_early":
+    root.mkdir(parents=True, exist_ok=True)
+    shutil.copytree(template, root / template.name)
+    (root / "last").symlink_to(template.name)
+sys.exit(0 if mode == "ok" else 1)
+"""
+
+
+@pytest.fixture
+def step6(tmp_path, monkeypatch):
+    """Returns run(mode, ...) -> (disconnect events, raised exception, drive job dir)."""
+
+    def run(mode, auto=True, copy_fails=False, interrupt=False):
+        events = []
+        colab = types.ModuleType("google.colab")
+        colab.drive = types.SimpleNamespace(flush_and_unmount=lambda: events.append("flush"))
+        colab.runtime = types.SimpleNamespace(unassign=lambda: events.append("unassign"))
+        google = types.ModuleType("google")
+        google.colab = colab
+        monkeypatch.setitem(sys.modules, "google", google)
+        monkeypatch.setitem(sys.modules, "google.colab", colab)
+        monkeypatch.setattr(time, "sleep", lambda s: None)
+
+        h = load_helpers()
+        h["require_drive_mounted"] = lambda: None
+        if copy_fails:
+
+            def full(*args):
+                raise OSError("No space left on device")
+
+            h["copy_checkpoint"] = full
+        job, out = tmp_path / "drive", tmp_path / "out"
+        job.mkdir(exist_ok=True)
+        template = make_checkpoint(tmp_path / "template", 1000)
+        trainer = tmp_path / "trainer.py"
+        trainer.write_text(FAKE_TRAINER)
+        real_popen = subprocess.Popen
+
+        def fake_popen(cmd, **kwargs):
+            if "lerobot.scripts.lerobot_train" not in cmd:
+                if "stderr" in kwargs and kwargs.get("stdout") == subprocess.PIPE:
+                    cmd = [sys.executable, "-c", "print('stub')"]  # git / pip freeze
+                return real_popen(cmd, **kwargs)
+            process = real_popen([sys.executable, str(trainer), str(out / "checkpoints"), str(template), mode], **kwargs)
+            if interrupt:
+                process.stdout.close()
+
+                def lines():
+                    raise KeyboardInterrupt
+                    yield
+
+                process.stdout = lines()
+            return process
+
+        monkeypatch.setattr(subprocess, "Popen", fake_popen)
+        h.update(
+            LOCAL_OUTPUT_DIR=out, DRIVE_CHECKPOINT_DIR=job, STEPS=1000, SAVE_FREQ=1000, LOG_FREQ=1, SEED=0,
+            BATCH_SIZE=1, MAX_BATCH_SIZE=1, BATCH_SIZE_OVERRIDE=None, NUM_WORKERS=0, MAX_CHECKPOINTS_ON_DRIVE=4,
+            BASE_POLICY_PATH="p", DATASET_REPO_ID="d", DATASET_REVISION="r", VIDEO_BACKEND="pyav", JOB_NAME="j",
+            EMPTY_CAMERAS=1, RENAME_MAP={}, PUSH_TO_HUB=False, HF_POLICY_REPO_ID="x", ENABLE_TRACKIO=False,
+            AUTO_DISCONNECT=auto, gpu_name="fake",
+        )  # fmt: skip
+        source = "".join(CELLS["cell-07-train-and-sync"]["source"]).replace("/content/train_", f"{tmp_path}/train_")
+        error = None
+        try:
+            exec(source, h)
+        except Exception as exc:
+            error = exc
+        return events, error, job
+
+    return run
+
+
+def test_disconnects_after_success(step6):
+    events, error, job = step6("ok")
+    assert error is None
+    assert events == ["flush", "unassign"]
+    assert names(job / "checkpoints") == ["001000"]
+
+
+@pytest.mark.parametrize("mode, n_checkpoints", [("crash_early", 0), ("crash_late", 1)])
+def test_disconnects_after_crash_with_log_and_checkpoint_saved(step6, mode, n_checkpoints):
+    events, error, job = step6(mode)
+    assert "exited with code 1" in str(error)
+    assert events == ["flush", "unassign"]
+    assert len(list(job.glob("checkpoints/*"))) == n_checkpoints
+    assert "training started" in next(job.glob("train_*.log")).read_text()
+
+
+@pytest.mark.parametrize("mode", ["ok", "crash_late"])
+def test_stays_connected_if_backup_failed(step6, mode):
+    events, error, _ = step6(mode, copy_fails=True)
+    assert "backup FAILED" in str(error)
+    assert events == []
+
+
+def test_stays_connected_after_manual_stop(step6):
+    events, error, _ = step6("ok", interrupt=True)
+    assert error is None
+    assert events == []
+
+
+@pytest.mark.parametrize("mode", ["ok", "crash_early"])
+def test_auto_disconnect_can_be_disabled(step6, mode):
+    assert step6(mode, auto=False)[0] == []
+
+
+def test_already_finished_run_stays_connected(step6, tmp_path, monkeypatch):
+    ckpt = make_checkpoint(tmp_path / "drive" / "checkpoints", 1000)
+    (ckpt / "pretrained_model/train_config.json").write_text('{"dataset": {"repo_id": "d"}, "batch_size": 1}')
+    events, error, _ = step6("ok")
+    assert error is None
+    assert events == []
