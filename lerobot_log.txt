@@ -1,4 +1,6 @@
-> python -m lerobot.scripts.lerobot_rollout `
+(lerobot) PS Z:\lerobot> python -c "import torch; print(torch.__version__, torch.cuda.is_available())"
+2.15.0+cu132 True
+(lerobot) PS Z:\lerobot> python -m lerobot.scripts.lerobot_rollout `
 >>   --strategy.type=base `
 >>   --policy.path="swagatk/smolvla_so101_pick_place_task1" `
 >>   --robot.type=so101_follower `
@@ -13,90 +15,281 @@
 >>   --duration=60 `
 >>   --display_data=false `
 >>   --play_sounds=false
-WARNING:root:No accelerated backend detected. Using default cpu, this will be slow.
-WARNING:lerobot.configs.policies:Device 'cuda' is not available. Switching to 'cpu'.
-INFO 2026-12-15 08:35:59 _rollout.py:252 Building rollout context...
-INFO 2026-12-15 08:35:59 \context.py:513 Loading policy from 'swagatk/smolvla_so101_pick_place_task1'...
+W1215 09:31:40.460000 14716 site-packages\torch\utils\flop_counter.py:113] triton not found; flop counting will not work for triton kernels
+INFO 2026-12-15 09:32:07 _rollout.py:252 Building rollout context...
+INFO 2026-12-15 09:32:07 \context.py:513 Loading policy from 'swagatk/smolvla_so101_pick_place_task1'...
 Loading  HuggingFaceTB/SmolVLM2-500M-Video-Instruct weights ...
-config.json: 100%|████████████████████████████████████████████████████████████████████████| 3.77k/3.77k [00:00<?, ?B/s]
-C:\ProgramData\anaconda3\envs\lerobot\Lib\site-packages\huggingface_hub\file_download.py:150: UserWarning: `huggingface_hub` cache-system uses symlinks by default to efficiently store duplicated files but your machine does not support them in C:\Users\kumars\.cache\huggingface\hub\models--HuggingFaceTB--SmolVLM2-500M-Video-Instruct. Caching files will still work but in a degraded version that might require more space on your disk. This warning can be disabled by setting the `HF_HUB_DISABLE_SYMLINKS_WARNING` environment variable. For more details, see https://huggingface.co/docs/huggingface_hub/how-to-cache#limitations.
-To support symlinks on Windows, you either need to activate Developer Mode or to run Python as an administrator. In order to activate developer mode, see this article: https://docs.microsoft.com/en-us/windows/apps/get-started/enable-your-device-for-development
-  warnings.warn(message)
 [transformers] `torch_dtype` is deprecated! Use `dtype` instead!
-C:\ProgramData\anaconda3\envs\lerobot\Lib\site-packages\huggingface_hub\file_download.py:150: UserWarning: `huggingface_hub` cache-system uses symlinks by default to efficiently store duplicated files but your machine does not support them in C:\Users\kumars\.cache\huggingface\hub. Caching files will still work but in a degraded version that might require more space on your disk. This warning can be disabled by setting the `HF_HUB_DISABLE_SYMLINKS_WARNING` environment variable. For more details, see https://huggingface.co/docs/huggingface_hub/how-to-cache#limitations.
-To support symlinks on Windows, you either need to activate Developer Mode or to run Python as an administrator. In order to activate developer mode, see this article: https://docs.microsoft.com/en-us/windows/apps/get-started/enable-your-device-for-development
-  warnings.warn(message)
-model.safetensors: downloading bytes: █████████████████████████████████████████████████████████████|  908MB, 11.3MB/s
-model.safetensors: reconstructing file: 100%|█████████████████████████████████████████████| 2.03GB / 2.03GB, 98.6MB/s
-Loading weights: 100%|██████████████████████████████████████████████████████████████| 489/489 [00:02<00:00, 230.03it/s]
-generation_config.json: 100%|█████████████████████████████████████████████████████████████████| 136/136 [00:00<?, ?B/s]
-processor_config.json: 100%|████████████████████████████████████████████████████████████████| 67.0/67.0 [00:00<?, ?B/s]
-chat_template.json: 100%|█████████████████████████████████████████████████████████████████████| 517/517 [00:00<?, ?B/s]
-preprocessor_config.json: 100%|███████████████████████████████████████████████████████████████| 599/599 [00:00<?, ?B/s]
-tokenizer_config.json: 100%|██████████████████████████████████████████████████████████████| 28.7k/28.7k [00:00<?, ?B/s]
-tokenizer.json: 100%|█████████████████████████████████████████████████████████████| 3.55M/3.55M [00:00<00:00, 32.4MB/s]
-added_tokens.json: 100%|██████████████████████████████████████████████████████████████████| 4.74k/4.74k [00:00<?, ?B/s]
-special_tokens_map.json: 100%|████████████████████████████████████████████████████████████████| 868/868 [00:00<?, ?B/s]
+Loading weights: 100%|██████████████████████████████████████████████████████████████| 489/489 [00:02<00:00, 222.79it/s]
 Reducing the number of VLM layers to 16 ...
-model.safetensors: downloading bytes: █████████████████████████████████████████████████████████████|  784MB, 10.8MB/s
-model.safetensors: reconstructing file: 100%|█████████████████████████████████████████████|  907MB /  907MB, 60.6MB/s
-C:\ProgramData\anaconda3\envs\lerobot\Lib\site-packages\huggingface_hub\file_download.py:150: UserWarning: `huggingface_hub` cache-system uses symlinks by default to efficiently store duplicated files but your machine does not support them in C:\Users\kumars\.cache\huggingface\hub\models--swagatk--smolvla_so101_pick_place_task1. Caching files will still work but in a degraded version that might require more space on your disk. This warning can be disabled by setting the `HF_HUB_DISABLE_SYMLINKS_WARNING` environment variable. For more details, see https://huggingface.co/docs/huggingface_hub/how-to-cache#limitations.
-To support symlinks on Windows, you either need to activate Developer Mode or to run Python as an administrator. In order to activate developer mode, see this article: https://docs.microsoft.com/en-us/windows/apps/get-started/enable-your-device-for-development
-  warnings.warn(message)
-INFO 2026-12-15 08:38:52 \context.py:550 Policy loaded: type=smolvla, device=cpu
-policy_preprocessor.json: 100%|███████████████████████████████████████████████████████████| 2.26k/2.26k [00:00<?, ?B/s]
-Fetching 3 files: 100%|██████████████████████████████████████████████████████████████████| 3/3 [00:00<00:00,  6.08it/s]
-policy_preprocessor_step_5_normalizer_pr(…): downloading bytes: ███████████████████████████████████| 2.34kB,   221B/s
-policy_preprocessor_step_5_normalizer_pr(…): reconstructing file: 100%|███████████████████| 7.54kB / 7.54kB,   711B/s
-policy_postprocessor.json: 100%|██████████████████████████████████████████████████████████████| 660/660 [00:00<?, ?B/s]
-policy_postprocessor_step_0_unnormalizer(…): downloading bytes: ███████████████████████████████████| 2.34kB,   229B/s
-policy_postprocessor_step_0_unnormalizer(…): reconstructing file: 100%|███████████████████| 7.59kB / 7.59kB,   744B/s
-INFO 2026-12-15 08:38:56 \context.py:659 Creating inference engine (type=sync)...
-INFO 2026-12-15 08:38:57 \factory.py:193 Creating inference engine: sync
-INFO 2026-12-15 08:38:57 ence\sync.py:71 SyncInferenceEngine initialized (device=cpu, action_keys=6)
-INFO 2026-12-15 08:38:57 \context.py:392 Connecting robot (so_follower)...
-INFO 2026-12-15 08:39:01 a_opencv.py:198 OpenCVCamera(2) connected.
-INFO 2026-12-15 08:39:05 a_opencv.py:198 OpenCVCamera(1) connected.
-INFO 2026-12-15 08:39:05 follower.py:128 my_so101_follower SOFollower connected.
-INFO 2026-12-15 08:39:05 \context.py:394 Robot connected: so_follower
-INFO 2026-12-15 08:39:05 \context.py:397 Captured initial robot position (6 keys)
-INFO 2026-12-15 08:39:05 \context.py:684 Rollout context assembled successfully
-INFO 2026-12-15 08:39:05 _rollout.py:256 Rollout strategy: base
-INFO 2026-12-15 08:39:05 _rollout.py:257 Robot: so100_follower | FPS: 30 | Duration: 60.0s
-INFO 2026-12-15 08:39:05 ies\core.py:110 Starting inference engine...
-INFO 2026-12-15 08:39:05 ence\sync.py:87 Resetting sync inference state (policy + processors)
-INFO 2026-12-15 08:39:05 ence\sync.py:79 SyncInferenceEngine started (inline mode — no background thread)
-INFO 2026-12-15 08:39:05 ies\core.py:114 Inference engine started
-INFO 2026-12-15 08:39:05 gies\base.py:42 Base strategy ready
-INFO 2026-12-15 08:39:05 _rollout.py:272 Rollout setup complete, starting rollout...
-INFO 2026-12-15 08:39:05 gies\base.py:60 Base strategy control loop started
-Download complete: ████████████████████████████████████████████████████████████████████████████████| 3.55MB            INFO 2026-12-15 08:39:25 t\status.py:113 Rollout: loop 0.0/30 Hz · over budget 0/0 · starved 0 · infer 20297.0 ms (worst 20297.0)
-WARNING 2026-12-15 08:39:51 le_timer.py:407 Control loop is running slower (0.0 Hz) than the target FPS (30 Hz). Robot control might be unstable. Common causes are: 1) Camera FPS not keeping up 2) Policy inference (action or text) taking too long 3) CPU starvation
-INFO 2026-12-15 08:39:51 t\status.py:113 Rollout: loop 2.0/30 Hz · over budget 1/50 · starved 0 · infer 23797.0 ms (worst 23797.0)
-WARNING 2026-12-15 08:40:17 le_timer.py:407 Control loop is running slower (0.0 Hz) than the target FPS (30 Hz). Robot control might be unstable. Common causes are: 1) Camera FPS not keeping up 2) Policy inference (action or text) taking too long 3) CPU starvation
-INFO 2026-12-15 08:40:17 t\status.py:113 Rollout: loop 1.9/30 Hz · over budget 1/50 · starved 0 · infer 24313.0 ms (worst 24313.0)
-INFO 2026-12-15 08:40:17 gies\base.py:67 Duration limit reached (60s)
-INFO 2026-12-15 08:40:17 gies\base.py:93 Base strategy control loop ended
-INFO 2026-12-15 08:40:17 le_timer.py:617 Cadence summary — whole run · target 30 Hz (33.3 ms budget per tick): 101 ticks, 100 judged
-  effective cadence: 1.41 Hz over 71.7 s measured
-  ticks over the 33.3 ms work budget: 2/100 (2.0%) — work mean 491.7 ms, worst 24315.3 ms
+INFO 2026-12-15 09:32:16 \context.py:550 Policy loaded: type=smolvla, device=cuda
+INFO 2026-12-15 09:32:17 \context.py:659 Creating inference engine (type=sync)...
+INFO 2026-12-15 09:32:17 \factory.py:193 Creating inference engine: sync
+INFO 2026-12-15 09:32:17 ence\sync.py:71 SyncInferenceEngine initialized (device=cuda, action_keys=6)
+INFO 2026-12-15 09:32:17 \context.py:392 Connecting robot (so_follower)...
+INFO 2026-12-15 09:32:21 a_opencv.py:198 OpenCVCamera(2) connected.
+INFO 2026-12-15 09:32:26 a_opencv.py:198 OpenCVCamera(1) connected.
+INFO 2026-12-15 09:32:26 follower.py:128 my_so101_follower SOFollower connected.
+INFO 2026-12-15 09:32:26 \context.py:394 Robot connected: so_follower
+INFO 2026-12-15 09:32:26 \context.py:397 Captured initial robot position (6 keys)
+INFO 2026-12-15 09:32:26 \context.py:684 Rollout context assembled successfully
+INFO 2026-12-15 09:32:26 _rollout.py:256 Rollout strategy: base
+INFO 2026-12-15 09:32:26 _rollout.py:257 Robot: so100_follower | FPS: 30 | Duration: 60.0s
+INFO 2026-12-15 09:32:26 ies\core.py:110 Starting inference engine...
+INFO 2026-12-15 09:32:26 ence\sync.py:87 Resetting sync inference state (policy + processors)
+INFO 2026-12-15 09:32:26 ence\sync.py:79 SyncInferenceEngine started (inline mode — no background thread)
+INFO 2026-12-15 09:32:26 ies\core.py:114 Inference engine started
+INFO 2026-12-15 09:32:26 gies\base.py:42 Base strategy ready
+INFO 2026-12-15 09:32:26 _rollout.py:272 Rollout setup complete, starting rollout...
+INFO 2026-12-15 09:32:26 gies\base.py:60 Base strategy control loop started
+WARNING 2026-12-15 09:32:29 le_timer.py:407 Control loop is running slower (1.4 Hz) than the target FPS (30 Hz). Robot control might be unstable. Common causes are: 1) Camera FPS not keeping up 2) Policy inference (action or text) taking too long 3) CPU starvation
+INFO 2026-12-15 09:32:31 t\status.py:113 Rollout: loop 18.6/30 Hz · over budget 1/92 · starved 0 · infer 984.5 ms (worst 1250.0) · GPU 1.73/4.0 GiB
+WARNING 2026-12-15 09:32:32 le_timer.py:407 Control loop is running slower (1.3 Hz) than the target FPS (30 Hz). Robot control might be unstable. Common causes are: 1) Camera FPS not keeping up 2) Policy inference (action or text) taking too long 3) CPU starvation
+WARNING 2026-12-15 09:32:34 le_timer.py:407 Control loop is running slower (1.6 Hz) than the target FPS (30 Hz). Robot control might be unstable. Common causes are: 1) Camera FPS not keeping up 2) Policy inference (action or text) taking too long 3) CPU starvation
+WARNING 2026-12-15 09:32:34 ts\utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 74.09050750732422,
+                      'safe goal_pos': 74.17582417582418}}
+WARNING 2026-12-15 09:32:34 ts\utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 71.47171020507812,
+                      'safe goal_pos': 72.76923076923077},
+    'shoulder_lift': {   'original goal_pos': -87.20856475830078,
+                         'safe goal_pos': -88.46153846153847}}
+WARNING 2026-12-15 09:32:35 ts\utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 70.02974700927734,
+                      'safe goal_pos': 71.01098901098901}}
+WARNING 2026-12-15 09:32:35 ts\utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 67.6799087524414,
+                      'safe goal_pos': 69.16483516483517},
+    'shoulder_lift': {   'original goal_pos': -83.62669372558594,
+                         'safe goal_pos': -84.06593406593407}}
+WARNING 2026-12-15 09:32:35 ts\utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 65.84297180175781,
+                      'safe goal_pos': 67.4065934065934},
+    'shoulder_lift': {   'original goal_pos': -81.34788513183594,
+                         'safe goal_pos': -81.78021978021978}}
+WARNING 2026-12-15 09:32:35 ts\utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 64.43571472167969,
+                      'safe goal_pos': 65.73626373626374}}
+WARNING 2026-12-15 09:32:35 ts\utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 62.59274673461914,
+                      'safe goal_pos': 63.89010989010988}}
+WARNING 2026-12-15 09:32:35 ts\utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 61.31324005126953,
+                      'safe goal_pos': 62.21978021978022},
+    'shoulder_lift': {   'original goal_pos': -74.33665466308594,
+                         'safe goal_pos': -75.18681318681318}}
+WARNING 2026-12-15 09:32:35 ts\utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 60.089637756347656,
+                      'safe goal_pos': 60.46153846153847},
+    'shoulder_lift': {   'original goal_pos': -73.00762939453125,
+                         'safe goal_pos': -73.07692307692308}}
+WARNING 2026-12-15 09:32:35 ts\utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 56.02355194091797,
+                      'safe goal_pos': 58.7032967032967},
+    'shoulder_lift': {   'original goal_pos': -69.12372589111328,
+                         'safe goal_pos': -70.52747252747253}}
+WARNING 2026-12-15 09:32:35 ts\utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 55.203224182128906,
+                      'safe goal_pos': 56.94505494505495},
+    'shoulder_lift': {   'original goal_pos': -65.84117126464844,
+                         'safe goal_pos': -68.15384615384616}}
+WARNING 2026-12-15 09:32:35 ts\utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 52.63958740234375,
+                      'safe goal_pos': 55.18681318681318},
+    'shoulder_lift': {   'original goal_pos': -62.905113220214844,
+                         'safe goal_pos': -65.95604395604396}}
+WARNING 2026-12-15 09:32:35 ts\utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 49.74909591674805,
+                      'safe goal_pos': 53.51648351648352},
+    'shoulder_lift': {   'original goal_pos': -60.508079528808594,
+                         'safe goal_pos': -63.49450549450549}}
+WARNING 2026-12-15 09:32:35 ts\utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 48.44331741333008,
+                      'safe goal_pos': 51.75824175824176},
+    'shoulder_lift': {   'original goal_pos': -58.0927734375,
+                         'safe goal_pos': -61.120879120879124}}
+WARNING 2026-12-15 09:32:35 ts\utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 47.276702880859375,
+                      'safe goal_pos': 50.0},
+    'shoulder_lift': {   'original goal_pos': -56.384315490722656,
+                         'safe goal_pos': -58.92307692307692}}
+WARNING 2026-12-15 09:32:35 ts\utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 45.568275451660156,
+                      'safe goal_pos': 48.32967032967033},
+    'shoulder_lift': {   'original goal_pos': -54.31011962890625,
+                         'safe goal_pos': -56.46153846153847}}
+WARNING 2026-12-15 09:32:35 ts\utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 46.13404083251953,
+                      'safe goal_pos': 46.57142857142857},
+    'shoulder_lift': {   'original goal_pos': -53.266414642333984,
+                         'safe goal_pos': -54.08791208791209}}
+WARNING 2026-12-15 09:32:35 ts\utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'elbow_flex': {   'original goal_pos': 43.96498489379883,
+                      'safe goal_pos': 44.9010989010989},
+    'shoulder_lift': {   'original goal_pos': -51.739044189453125,
+                         'safe goal_pos': -51.89010989010989}}
+WARNING 2026-12-15 09:32:36 le_timer.py:407 Control loop is running slower (1.5 Hz) than the target FPS (30 Hz). Robot control might be unstable. Common causes are: 1) Camera FPS not keeping up 2) Policy inference (action or text) taking too long 3) CPU starvation
+INFO 2026-12-15 09:32:36 t\status.py:113 Rollout: loop 19.4/30 Hz · over budget 3/108 · starved 0 · infer 672.0 ms (worst 781.0) · GPU 1.73/4.0 GiB
+WARNING 2026-12-15 09:32:38 le_timer.py:407 Control loop is running slower (1.8 Hz) than the target FPS (30 Hz). Robot control might be unstable. Common causes are: 1) Camera FPS not keeping up 2) Policy inference (action or text) taking too long 3) CPU starvation
+WARNING 2026-12-15 09:32:39 ts\utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'gripper': {   'original goal_pos': 19.669614791870117,
+                   'safe goal_pos': 15.246913580246913}}
+WARNING 2026-12-15 09:32:39 ts\utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'gripper': {   'original goal_pos': 22.568254470825195,
+                   'safe goal_pos': 17.87037037037037}}
+WARNING 2026-12-15 09:32:39 ts\utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'gripper': {   'original goal_pos': 23.722352981567383,
+                   'safe goal_pos': 20.185185185185183}}
+WARNING 2026-12-15 09:32:39 ts\utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{'gripper': {'original goal_pos': 26.11465835571289, 'safe goal_pos': 22.5}}
+WARNING 2026-12-15 09:32:39 ts\utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'gripper': {   'original goal_pos': 26.979034423828125,
+                   'safe goal_pos': 24.969135802469136}}
+WARNING 2026-12-15 09:32:41 le_timer.py:407 Control loop is running slower (2.4 Hz) than the target FPS (30 Hz). Robot control might be unstable. Common causes are: 1) Camera FPS not keeping up 2) Policy inference (action or text) taking too long 3) CPU starvation
+INFO 2026-12-15 09:32:41 t\status.py:113 Rollout: loop 24.6/30 Hz · over budget 2/123 · starved 0 · infer 476.5 ms (worst 547.0) · GPU 1.73/4.0 GiB
+WARNING 2026-12-15 09:32:43 le_timer.py:407 Control loop is running slower (1.7 Hz) than the target FPS (30 Hz). Robot control might be unstable. Common causes are: 1) Camera FPS not keeping up 2) Policy inference (action or text) taking too long 3) CPU starvation
+WARNING 2026-12-15 09:32:44 ts\utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'gripper': {   'original goal_pos': 30.64838981628418,
+                   'safe goal_pos': 30.74074074074074}}
+WARNING 2026-12-15 09:32:44 ts\utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'gripper': {   'original goal_pos': 27.87687873840332,
+                   'safe goal_pos': 28.888888888888893}}
+WARNING 2026-12-15 09:32:44 ts\utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'gripper': {   'original goal_pos': 22.512630462646484,
+                   'safe goal_pos': 26.111111111111107}}
+WARNING 2026-12-15 09:32:44 ts\utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'gripper': {   'original goal_pos': 20.169025421142578,
+                   'safe goal_pos': 23.796296296296298}}
+WARNING 2026-12-15 09:32:44 ts\utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'gripper': {   'original goal_pos': 17.964679718017578,
+                   'safe goal_pos': 21.635802469135804}}
+WARNING 2026-12-15 09:32:44 ts\utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'gripper': {   'original goal_pos': 16.54324722290039,
+                   'safe goal_pos': 19.166666666666668}}
+WARNING 2026-12-15 09:32:44 ts\utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'gripper': {   'original goal_pos': 13.52450180053711,
+                   'safe goal_pos': 16.851851851851855}}
+WARNING 2026-12-15 09:32:45 le_timer.py:407 Control loop is running slower (1.7 Hz) than the target FPS (30 Hz). Robot control might be unstable. Common causes are: 1) Camera FPS not keeping up 2) Policy inference (action or text) taking too long 3) CPU starvation
+WARNING 2026-12-15 09:32:46 ts\utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'gripper': {   'original goal_pos': 23.179439544677734,
+                   'safe goal_pos': 24.25925925925926}}
+INFO 2026-12-15 09:32:46 t\status.py:113 Rollout: loop 23.4/30 Hz · over budget 2/117 · starved 0 · infer 593.5 ms (worst 609.0) · GPU 1.73/4.0 GiB
+WARNING 2026-12-15 09:32:46 ts\utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'gripper': {   'original goal_pos': 16.98870086669922,
+                   'safe goal_pos': 17.623456790123456}}
+WARNING 2026-12-15 09:32:47 ts\utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'gripper': {   'original goal_pos': 1.8823604583740234,
+                   'safe goal_pos': 4.814814814814813}}
+WARNING 2026-12-15 09:32:47 le_timer.py:407 Control loop is running slower (1.4 Hz) than the target FPS (30 Hz). Robot control might be unstable. Common causes are: 1) Camera FPS not keeping up 2) Policy inference (action or text) taking too long 3) CPU starvation
+WARNING 2026-12-15 09:32:47 ts\utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'gripper': {   'original goal_pos': 0.9757213592529297,
+                   'safe goal_pos': 4.814814814814813}}
+WARNING 2026-12-15 09:32:47 ts\utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'gripper': {   'original goal_pos': 1.074625015258789,
+                   'safe goal_pos': 4.506172839506174}}
+WARNING 2026-12-15 09:32:47 ts\utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'gripper': {   'original goal_pos': 1.2678203582763672,
+                   'safe goal_pos': 2.3456790123456788}}
+WARNING 2026-12-15 09:32:49 ts\utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'gripper': {   'original goal_pos': 27.490570068359375,
+                   'safe goal_pos': 26.97530864197531}}
+WARNING 2026-12-15 09:32:49 ts\utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'gripper': {   'original goal_pos': 32.40316390991211,
+                   'safe goal_pos': 30.833333333333336}}
+WARNING 2026-12-15 09:32:49 ts\utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'gripper': {   'original goal_pos': 34.32255554199219,
+                   'safe goal_pos': 33.456790123456784}}
+WARNING 2026-12-15 09:32:50 ts\utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'gripper': {   'original goal_pos': 0.8757610321044922,
+                   'safe goal_pos': 22.407407407407405}}
+WARNING 2026-12-15 09:32:50 le_timer.py:407 Control loop is running slower (1.3 Hz) than the target FPS (30 Hz). Robot control might be unstable. Common causes are: 1) Camera FPS not keeping up 2) Policy inference (action or text) taking too long 3) CPU starvation
+WARNING 2026-12-15 09:32:50 ts\utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'gripper': {   'original goal_pos': 1.7353515625,
+                   'safe goal_pos': 22.407407407407405}}
+WARNING 2026-12-15 09:32:50 ts\utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'gripper': {   'original goal_pos': 2.597208023071289,
+                   'safe goal_pos': 22.407407407407405}}
+WARNING 2026-12-15 09:32:50 ts\utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'gripper': {   'original goal_pos': 3.3137474060058594,
+                   'safe goal_pos': 21.01851851851852}}
+WARNING 2026-12-15 09:32:50 ts\utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'gripper': {   'original goal_pos': 3.043304443359375,
+                   'safe goal_pos': 18.08641975308642}}
+WARNING 2026-12-15 09:32:50 ts\utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'gripper': {   'original goal_pos': 3.495756149291992,
+                   'safe goal_pos': 15.771604938271604}}
+WARNING 2026-12-15 09:32:50 ts\utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'gripper': {   'original goal_pos': 3.2807044982910156,
+                   'safe goal_pos': 13.456790123456788}}
+WARNING 2026-12-15 09:32:50 ts\utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'gripper': {   'original goal_pos': 5.624149322509766,
+                   'safe goal_pos': 10.833333333333336}}
+WARNING 2026-12-15 09:32:50 ts\utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'gripper': {   'original goal_pos': 5.935319900512695,
+                   'safe goal_pos': 8.518518518518519}}
+WARNING 2026-12-15 09:32:51 ts\utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'gripper': {   'original goal_pos': 23.0450439453125,
+                   'safe goal_pos': 22.808641975308642}}
+WARNING 2026-12-15 09:32:51 ts\utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'gripper': {   'original goal_pos': 24.88223648071289,
+                   'safe goal_pos': 24.660493827160494}}
+WARNING 2026-12-15 09:32:51 ts\utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'gripper': {   'original goal_pos': 31.365781784057617,
+                   'safe goal_pos': 30.37037037037037}}
+WARNING 2026-12-15 09:32:51 ts\utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'gripper': {   'original goal_pos': 35.98454284667969,
+                   'safe goal_pos': 33.14814814814815}}
+WARNING 2026-12-15 09:32:51 ts\utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'gripper': {   'original goal_pos': 38.692787170410156,
+                   'safe goal_pos': 35.46296296296296}}
+WARNING 2026-12-15 09:32:51 ts\utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'gripper': {   'original goal_pos': 41.762149810791016,
+                   'safe goal_pos': 37.623456790123456}}
+WARNING 2026-12-15 09:32:51 ts\utils.py:167 Relative goal position magnitude had to be clamped to be safe.
+{   'gripper': {   'original goal_pos': 41.27863693237305,
+                   'safe goal_pos': 40.092592592592595}}
+INFO 2026-12-15 09:32:51 t\status.py:113 Rollout: loop 21.5/30 Hz · over budget 2/108 · starved 0 · infer 742.0 ms (worst 781.0) · GPU 1.73/4.0 GiB
+WARNING 2026-12-15 09:32:52 le_timer.py:407 Control loop is running slower (1.4 Hz) than the target FPS (30 Hz). Robot control might be unstable. Common causes are: 1) Camera FPS not keeping up 2) Policy inference (action or text) taking too long 3) CPU starvation
+WARNING 2026-12-15 09:32:54 le_timer.py:407 Control loop is running slower (1.5 Hz) than the target FPS (30 Hz). Robot control might be unstable. Common causes are: 1) Camera FPS not keeping up 2) Policy inference (action or text) taking too long 3) CPU starvation
+WARNING 2026-12-15 09:32:57 le_timer.py:407 Control loop is running slower (1.5 Hz) than the target FPS (30 Hz). Robot control might be unstable. Common causes are: 1) Camera FPS not keeping up 2) Policy inference (action or text) taking too long 3) CPU starvation
+INFO 2026-12-15 09:32:57 t\status.py:113 Rollout: loop 19.0/30 Hz · over budget 3/102 · starved 0 · infer 671.0 ms (worst 719.0) · GPU 1.73/4.0 GiB
+WARNING 2026-12-15 09:32:59 le_timer.py:407 Control loop is running slower (1.7 Hz) than the target FPS (30 Hz). Robot control might be unstable. Common causes are: 1) Camera FPS not keeping up 2) Policy inference (action or text) taking too long 3) CPU starvation
+WARNING 2026-12-15 09:33:01 le_timer.py:407 Control loop is running slower (1.9 Hz) than the target FPS (30 Hz). Robot control might be unstable. Common causes are: 1) Camera FPS not keeping up 2) Policy inference (action or text) taking too long 3) CPU starvation
+INFO 2026-12-15 09:33:02 t\status.py:113 Rollout: loop 23.7/30 Hz · over budget 2/118 · starved 0 · infer 555.0 ms (worst 594.0) · GPU 1.73/4.0 GiB
+WARNING 2026-12-15 09:33:03 le_timer.py:407 Control loop is running slower (1.8 Hz) than the target FPS (30 Hz). Robot control might be unstable. Common causes are: 1) Camera FPS not keeping up 2) Policy inference (action or text) taking too long 3) CPU starvation
+WARNING 2026-12-15 09:33:05 le_timer.py:407 Control loop is running slower (1.8 Hz) than the target FPS (30 Hz). Robot control might be unstable. Common causes are: 1) Camera FPS not keeping up 2) Policy inference (action or text) taking too long 3) CPU starvation
+INFO 2026-12-15 09:33:07 t\status.py:113 Rollout: loop 23.7/30 Hz · over budget 2/119 · starved 0 · infer 546.5 ms (worst 562.0) · GPU 1.73/4.0 GiB
+WARNING 2026-12-15 09:33:08 le_timer.py:407 Control loop is running slower (1.6 Hz) than the target FPS (30 Hz). Robot control might be unstable. Common causes are: 1) Camera FPS not keeping up 2) Policy inference (action or text) taking too long 3) CPU starvation
+WARNING 2026-12-15 09:33:10 le_timer.py:407 Control loop is running slower (1.8 Hz) than the target FPS (30 Hz). Robot control might be unstable. Common causes are: 1) Camera FPS not keeping up 2) Policy inference (action or text) taking too long 3) CPU starvation
+WARNING 2026-12-15 09:33:12 le_timer.py:407 Control loop is running slower (1.4 Hz) than the target FPS (30 Hz). Robot control might be unstable. Common causes are: 1) Camera FPS not keeping up 2) Policy inference (action or text) taking too long 3) CPU starvation
+INFO 2026-12-15 09:33:12 t\status.py:113 Rollout: loop 20.4/30 Hz · over budget 3/113 · starved 0 · infer 609.0 ms (worst 703.0) · GPU 1.73/4.0 GiB
+WARNING 2026-12-15 09:33:14 le_timer.py:407 Control loop is running slower (1.6 Hz) than the target FPS (30 Hz). Robot control might be unstable. Common causes are: 1) Camera FPS not keeping up 2) Policy inference (action or text) taking too long 3) CPU starvation
+WARNING 2026-12-15 09:33:17 le_timer.py:407 Control loop is running slower (1.8 Hz) than the target FPS (30 Hz). Robot control might be unstable. Common causes are: 1) Camera FPS not keeping up 2) Policy inference (action or text) taking too long 3) CPU starvation
+INFO 2026-12-15 09:33:17 t\status.py:113 Rollout: loop 23.3/30 Hz · over budget 2/117 · starved 0 · infer 585.5 ms (worst 609.0) · GPU 1.73/4.0 GiB
+WARNING 2026-12-15 09:33:19 le_timer.py:407 Control loop is running slower (1.5 Hz) than the target FPS (30 Hz). Robot control might be unstable. Common causes are: 1) Camera FPS not keeping up 2) Policy inference (action or text) taking too long 3) CPU starvation
+WARNING 2026-12-15 09:33:21 le_timer.py:407 Control loop is running slower (1.5 Hz) than the target FPS (30 Hz). Robot control might be unstable. Common causes are: 1) Camera FPS not keeping up 2) Policy inference (action or text) taking too long 3) CPU starvation
+INFO 2026-12-15 09:33:22 t\status.py:113 Rollout: loop 22.3/30 Hz · over budget 2/112 · starved 0 · infer 679.5 ms (worst 687.0) · GPU 1.73/4.0 GiB
+WARNING 2026-12-15 09:33:24 le_timer.py:407 Control loop is running slower (1.5 Hz) than the target FPS (30 Hz). Robot control might be unstable. Common causes are: 1) Camera FPS not keeping up 2) Policy inference (action or text) taking too long 3) CPU starvation
+WARNING 2026-12-15 09:33:26 le_timer.py:407 Control loop is running slower (1.7 Hz) than the target FPS (30 Hz). Robot control might be unstable. Common causes are: 1) Camera FPS not keeping up 2) Policy inference (action or text) taking too long 3) CPU starvation
+INFO 2026-12-15 09:33:26 gies\base.py:67 Duration limit reached (60s)
+INFO 2026-12-15 09:33:26 gies\base.py:93 Base strategy control loop ended
+INFO 2026-12-15 09:33:26 le_timer.py:617 Cadence summary — whole run · target 30 Hz (33.3 ms budget per tick): 1301 ticks, 1300 judged
+  effective cadence: 21.64 Hz over 60.1 s measured
+  ticks over the 33.3 ms work budget: 26/1300 (2.0%) — work mean 19.7 ms, worst 775.9 ms
   loop-body steps (share of measured work):
-    observe      mean   1.43 ms · worst   1.90 ms ·   0.2% of work · 101 calls
-    process_obs  mean   0.03 ms · worst   0.06 ms ·   0.0% of work · 101 calls
-    infer        mean 684.61 ms · worst 24312.31 ms ·  99.5% of work · 101 calls
-    send         mean   1.36 ms · worst   1.72 ms ·   0.2% of work · 101 calls
-    telemetry    mean   0.00 ms · worst   0.01 ms ·   0.0% of work · 101 calls
-    query        mean   0.01 ms · worst   0.02 ms ·   0.0% of work · 101 calls
-  pacing headroom: 21.8 ms slept per tick on average (max 25.4 ms) — near zero means the loop is saturated
-INFO 2026-12-15 08:40:17 ies\core.py:297 Stopping inference engine...
-INFO 2026-12-15 08:40:17 ence\sync.py:83 SyncInferenceEngine stopped
-INFO 2026-12-15 08:40:17 ies\core.py:319 Returning robot to initial position before shutdown...
-INFO 2026-12-15 08:40:20 ies\core.py:325 Disconnecting robot: disable_torque_on_disconnect=True; a prior hold command does not guarantee pose retention after disconnect
-INFO 2026-12-15 08:40:20 a_opencv.py:637 OpenCVCamera(2) disconnected.
-INFO 2026-12-15 08:40:21 a_opencv.py:637 OpenCVCamera(1) disconnected.
-INFO 2026-12-15 08:40:21 follower.py:221 my_so101_follower SOFollower disconnected.
-INFO 2026-12-15 08:40:21 ies\base.py:102 Base strategy teardown complete
-INFO 2026-12-15 08:40:21 _rollout.py:285 Rollout finished
-Download complete: ████████████████████████████████████████████████████████████████████████████████| 3.55MB
-Reconstruction complete: 100%|████████████████████████████████████████████████████████████| 3.55MB / 3.55MB
-(lerobot) PS Z:\lerobot>
+    observe      mean   1.21 ms · worst   3.92 ms ·   5.9% of work · 1301 calls
+    process_obs  mean   0.01 ms · worst   0.19 ms ·   0.1% of work · 1301 calls
+    infer        mean  18.09 ms · worst 1259.49 ms ·  87.4% of work · 1301 calls
+    send         mean   1.18 ms · worst   5.48 ms ·   5.7% of work · 1301 calls
+    telemetry    mean   0.00 ms · worst   0.06 ms ·   0.0% of work · 1301 calls
+    query        mean   0.01 ms · worst   0.14 ms ·   0.0% of work · 1301 calls
+  pacing headroom: 25.5 ms slept per tick on average (max 27.1 ms) — near zero means the loop is saturated
+INFO 2026-12-15 09:33:26 ies\core.py:297 Stopping inference engine...
+INFO 2026-12-15 09:33:26 ence\sync.py:83 SyncInferenceEngine stopped
+INFO 2026-12-15 09:33:26 ies\core.py:319 Returning robot to initial position before shutdown...
+INFO 2026-12-15 09:33:29 ies\core.py:325 Disconnecting robot: disable_torque_on_disconnect=True; a prior hold command does not guarantee pose retention after disconnect
+INFO 2026-12-15 09:33:29 a_opencv.py:637 OpenCVCamera(2) disconnected.
+INFO 2026-12-15 09:33:30 a_opencv.py:637 OpenCVCamera(1) disconnected.
+INFO 2026-12-15 09:33:30 follower.py:221 my_so101_follower SOFollower disconnected.
+INFO 2026-12-15 09:33:30 ies\base.py:102 Base strategy teardown complete
+INFO 2026-12-15 09:33:30 _rollout.py:285 Rollout finished
