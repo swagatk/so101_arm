@@ -1,0 +1,102 @@
+> python -m lerobot.scripts.lerobot_rollout `
+>>   --strategy.type=base `
+>>   --policy.path="swagatk/smolvla_so101_pick_place_task1" `
+>>   --robot.type=so101_follower `
+>>   --robot.port=COM6 `
+>>   --robot.id=my_so101_follower `
+>>   --robot.num_read_retries=40 `
+>>   --robot.max_relative_target=10 `
+>>   --robot.position_p_coefficient=12 `
+>>   --robot.cameras='{ top: {type: opencv, index_or_path: 2, width: 640, height: 480, fps: 30, fourcc: MJPG, backend: DSHOW}, wrist: {type: opencv, index_or_path: 1, width: 640, height: 480, fps: 30, fourcc: MJPG, backend: DSHOW} }' `
+>>   --rename_map='{"observation.images.top": "observation.images.camera1", "observation.images.wrist": "observation.images.camera2"}' `
+>>   --task="Pick up the cube and place it in the green box" `
+>>   --duration=60 `
+>>   --display_data=false `
+>>   --play_sounds=false
+WARNING:root:No accelerated backend detected. Using default cpu, this will be slow.
+WARNING:lerobot.configs.policies:Device 'cuda' is not available. Switching to 'cpu'.
+INFO 2026-12-15 08:35:59 _rollout.py:252 Building rollout context...
+INFO 2026-12-15 08:35:59 \context.py:513 Loading policy from 'swagatk/smolvla_so101_pick_place_task1'...
+Loading  HuggingFaceTB/SmolVLM2-500M-Video-Instruct weights ...
+config.json: 100%|████████████████████████████████████████████████████████████████████████| 3.77k/3.77k [00:00<?, ?B/s]
+C:\ProgramData\anaconda3\envs\lerobot\Lib\site-packages\huggingface_hub\file_download.py:150: UserWarning: `huggingface_hub` cache-system uses symlinks by default to efficiently store duplicated files but your machine does not support them in C:\Users\kumars\.cache\huggingface\hub\models--HuggingFaceTB--SmolVLM2-500M-Video-Instruct. Caching files will still work but in a degraded version that might require more space on your disk. This warning can be disabled by setting the `HF_HUB_DISABLE_SYMLINKS_WARNING` environment variable. For more details, see https://huggingface.co/docs/huggingface_hub/how-to-cache#limitations.
+To support symlinks on Windows, you either need to activate Developer Mode or to run Python as an administrator. In order to activate developer mode, see this article: https://docs.microsoft.com/en-us/windows/apps/get-started/enable-your-device-for-development
+  warnings.warn(message)
+[transformers] `torch_dtype` is deprecated! Use `dtype` instead!
+C:\ProgramData\anaconda3\envs\lerobot\Lib\site-packages\huggingface_hub\file_download.py:150: UserWarning: `huggingface_hub` cache-system uses symlinks by default to efficiently store duplicated files but your machine does not support them in C:\Users\kumars\.cache\huggingface\hub. Caching files will still work but in a degraded version that might require more space on your disk. This warning can be disabled by setting the `HF_HUB_DISABLE_SYMLINKS_WARNING` environment variable. For more details, see https://huggingface.co/docs/huggingface_hub/how-to-cache#limitations.
+To support symlinks on Windows, you either need to activate Developer Mode or to run Python as an administrator. In order to activate developer mode, see this article: https://docs.microsoft.com/en-us/windows/apps/get-started/enable-your-device-for-development
+  warnings.warn(message)
+model.safetensors: downloading bytes: █████████████████████████████████████████████████████████████|  908MB, 11.3MB/s
+model.safetensors: reconstructing file: 100%|█████████████████████████████████████████████| 2.03GB / 2.03GB, 98.6MB/s
+Loading weights: 100%|██████████████████████████████████████████████████████████████| 489/489 [00:02<00:00, 230.03it/s]
+generation_config.json: 100%|█████████████████████████████████████████████████████████████████| 136/136 [00:00<?, ?B/s]
+processor_config.json: 100%|████████████████████████████████████████████████████████████████| 67.0/67.0 [00:00<?, ?B/s]
+chat_template.json: 100%|█████████████████████████████████████████████████████████████████████| 517/517 [00:00<?, ?B/s]
+preprocessor_config.json: 100%|███████████████████████████████████████████████████████████████| 599/599 [00:00<?, ?B/s]
+tokenizer_config.json: 100%|██████████████████████████████████████████████████████████████| 28.7k/28.7k [00:00<?, ?B/s]
+tokenizer.json: 100%|█████████████████████████████████████████████████████████████| 3.55M/3.55M [00:00<00:00, 32.4MB/s]
+added_tokens.json: 100%|██████████████████████████████████████████████████████████████████| 4.74k/4.74k [00:00<?, ?B/s]
+special_tokens_map.json: 100%|████████████████████████████████████████████████████████████████| 868/868 [00:00<?, ?B/s]
+Reducing the number of VLM layers to 16 ...
+model.safetensors: downloading bytes: █████████████████████████████████████████████████████████████|  784MB, 10.8MB/s
+model.safetensors: reconstructing file: 100%|█████████████████████████████████████████████|  907MB /  907MB, 60.6MB/s
+C:\ProgramData\anaconda3\envs\lerobot\Lib\site-packages\huggingface_hub\file_download.py:150: UserWarning: `huggingface_hub` cache-system uses symlinks by default to efficiently store duplicated files but your machine does not support them in C:\Users\kumars\.cache\huggingface\hub\models--swagatk--smolvla_so101_pick_place_task1. Caching files will still work but in a degraded version that might require more space on your disk. This warning can be disabled by setting the `HF_HUB_DISABLE_SYMLINKS_WARNING` environment variable. For more details, see https://huggingface.co/docs/huggingface_hub/how-to-cache#limitations.
+To support symlinks on Windows, you either need to activate Developer Mode or to run Python as an administrator. In order to activate developer mode, see this article: https://docs.microsoft.com/en-us/windows/apps/get-started/enable-your-device-for-development
+  warnings.warn(message)
+INFO 2026-12-15 08:38:52 \context.py:550 Policy loaded: type=smolvla, device=cpu
+policy_preprocessor.json: 100%|███████████████████████████████████████████████████████████| 2.26k/2.26k [00:00<?, ?B/s]
+Fetching 3 files: 100%|██████████████████████████████████████████████████████████████████| 3/3 [00:00<00:00,  6.08it/s]
+policy_preprocessor_step_5_normalizer_pr(…): downloading bytes: ███████████████████████████████████| 2.34kB,   221B/s
+policy_preprocessor_step_5_normalizer_pr(…): reconstructing file: 100%|███████████████████| 7.54kB / 7.54kB,   711B/s
+policy_postprocessor.json: 100%|██████████████████████████████████████████████████████████████| 660/660 [00:00<?, ?B/s]
+policy_postprocessor_step_0_unnormalizer(…): downloading bytes: ███████████████████████████████████| 2.34kB,   229B/s
+policy_postprocessor_step_0_unnormalizer(…): reconstructing file: 100%|███████████████████| 7.59kB / 7.59kB,   744B/s
+INFO 2026-12-15 08:38:56 \context.py:659 Creating inference engine (type=sync)...
+INFO 2026-12-15 08:38:57 \factory.py:193 Creating inference engine: sync
+INFO 2026-12-15 08:38:57 ence\sync.py:71 SyncInferenceEngine initialized (device=cpu, action_keys=6)
+INFO 2026-12-15 08:38:57 \context.py:392 Connecting robot (so_follower)...
+INFO 2026-12-15 08:39:01 a_opencv.py:198 OpenCVCamera(2) connected.
+INFO 2026-12-15 08:39:05 a_opencv.py:198 OpenCVCamera(1) connected.
+INFO 2026-12-15 08:39:05 follower.py:128 my_so101_follower SOFollower connected.
+INFO 2026-12-15 08:39:05 \context.py:394 Robot connected: so_follower
+INFO 2026-12-15 08:39:05 \context.py:397 Captured initial robot position (6 keys)
+INFO 2026-12-15 08:39:05 \context.py:684 Rollout context assembled successfully
+INFO 2026-12-15 08:39:05 _rollout.py:256 Rollout strategy: base
+INFO 2026-12-15 08:39:05 _rollout.py:257 Robot: so100_follower | FPS: 30 | Duration: 60.0s
+INFO 2026-12-15 08:39:05 ies\core.py:110 Starting inference engine...
+INFO 2026-12-15 08:39:05 ence\sync.py:87 Resetting sync inference state (policy + processors)
+INFO 2026-12-15 08:39:05 ence\sync.py:79 SyncInferenceEngine started (inline mode — no background thread)
+INFO 2026-12-15 08:39:05 ies\core.py:114 Inference engine started
+INFO 2026-12-15 08:39:05 gies\base.py:42 Base strategy ready
+INFO 2026-12-15 08:39:05 _rollout.py:272 Rollout setup complete, starting rollout...
+INFO 2026-12-15 08:39:05 gies\base.py:60 Base strategy control loop started
+Download complete: ████████████████████████████████████████████████████████████████████████████████| 3.55MB            INFO 2026-12-15 08:39:25 t\status.py:113 Rollout: loop 0.0/30 Hz · over budget 0/0 · starved 0 · infer 20297.0 ms (worst 20297.0)
+WARNING 2026-12-15 08:39:51 le_timer.py:407 Control loop is running slower (0.0 Hz) than the target FPS (30 Hz). Robot control might be unstable. Common causes are: 1) Camera FPS not keeping up 2) Policy inference (action or text) taking too long 3) CPU starvation
+INFO 2026-12-15 08:39:51 t\status.py:113 Rollout: loop 2.0/30 Hz · over budget 1/50 · starved 0 · infer 23797.0 ms (worst 23797.0)
+WARNING 2026-12-15 08:40:17 le_timer.py:407 Control loop is running slower (0.0 Hz) than the target FPS (30 Hz). Robot control might be unstable. Common causes are: 1) Camera FPS not keeping up 2) Policy inference (action or text) taking too long 3) CPU starvation
+INFO 2026-12-15 08:40:17 t\status.py:113 Rollout: loop 1.9/30 Hz · over budget 1/50 · starved 0 · infer 24313.0 ms (worst 24313.0)
+INFO 2026-12-15 08:40:17 gies\base.py:67 Duration limit reached (60s)
+INFO 2026-12-15 08:40:17 gies\base.py:93 Base strategy control loop ended
+INFO 2026-12-15 08:40:17 le_timer.py:617 Cadence summary — whole run · target 30 Hz (33.3 ms budget per tick): 101 ticks, 100 judged
+  effective cadence: 1.41 Hz over 71.7 s measured
+  ticks over the 33.3 ms work budget: 2/100 (2.0%) — work mean 491.7 ms, worst 24315.3 ms
+  loop-body steps (share of measured work):
+    observe      mean   1.43 ms · worst   1.90 ms ·   0.2% of work · 101 calls
+    process_obs  mean   0.03 ms · worst   0.06 ms ·   0.0% of work · 101 calls
+    infer        mean 684.61 ms · worst 24312.31 ms ·  99.5% of work · 101 calls
+    send         mean   1.36 ms · worst   1.72 ms ·   0.2% of work · 101 calls
+    telemetry    mean   0.00 ms · worst   0.01 ms ·   0.0% of work · 101 calls
+    query        mean   0.01 ms · worst   0.02 ms ·   0.0% of work · 101 calls
+  pacing headroom: 21.8 ms slept per tick on average (max 25.4 ms) — near zero means the loop is saturated
+INFO 2026-12-15 08:40:17 ies\core.py:297 Stopping inference engine...
+INFO 2026-12-15 08:40:17 ence\sync.py:83 SyncInferenceEngine stopped
+INFO 2026-12-15 08:40:17 ies\core.py:319 Returning robot to initial position before shutdown...
+INFO 2026-12-15 08:40:20 ies\core.py:325 Disconnecting robot: disable_torque_on_disconnect=True; a prior hold command does not guarantee pose retention after disconnect
+INFO 2026-12-15 08:40:20 a_opencv.py:637 OpenCVCamera(2) disconnected.
+INFO 2026-12-15 08:40:21 a_opencv.py:637 OpenCVCamera(1) disconnected.
+INFO 2026-12-15 08:40:21 follower.py:221 my_so101_follower SOFollower disconnected.
+INFO 2026-12-15 08:40:21 ies\base.py:102 Base strategy teardown complete
+INFO 2026-12-15 08:40:21 _rollout.py:285 Rollout finished
+Download complete: ████████████████████████████████████████████████████████████████████████████████| 3.55MB
+Reconstruction complete: 100%|████████████████████████████████████████████████████████████| 3.55MB / 3.55MB
+(lerobot) PS Z:\lerobot>
