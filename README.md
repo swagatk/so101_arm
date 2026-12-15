@@ -228,3 +228,8 @@ Windows may assign different `COM` port numbers if you plug the USB cables into 
 ---
 ## Camera Setup and recording dataset
 Refer to [this](./camera_setup.md) page
+
+---
+## Hugging face dataset for pick and place
+
+The dataset created is available Huggingface: [swagatk/so101_pick_place_task1](https://huggingface.co/datasets/swagatk/so101_pick_place_task1)
