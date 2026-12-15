@@ -233,3 +233,12 @@ Refer to [this](./camera_setup.md) page
 ## Hugging face dataset for pick and place
 
 The dataset created is available Huggingface: [swagatk/so101_pick_place_task1](https://huggingface.co/datasets/swagatk/so101_pick_place_task1)
+
+---
+## Fine-tuning SmolVLA
+- Google Colab (L4): [finetune_smolvla_so101_colab.ipynb](./finetune_smolvla_so101_colab.ipynb)
+- Kaggle (2x T4, batch 32): [finetune_smolvla_so101_kaggle.ipynb](./finetune_smolvla_so101_kaggle.ipynb)
+
+---
+## Testing a trained policy on the arm
+Refer to [inference.md](./inference.md) (with or without recording video)
