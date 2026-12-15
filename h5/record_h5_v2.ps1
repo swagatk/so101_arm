@@ -18,9 +18,46 @@ param(
     [int]$ResetTimeS = 60,
     [int]$StopAfterRound = 10,
     [string]$Root = "",
+    [string]$LeRobotDir = "",
+    [string]$PythonExe = "C:\ProgramData\anaconda3\envs\lerobot\python.exe",
     [switch]$DryRun
 )
 $ErrorActionPreference = "Stop"
+
+# Resolve the lerobot Conda Python executable (child powershell.exe processes reset Conda back to 'base')
+if (-not (Test-Path -Path $PythonExe -ErrorAction SilentlyContinue)) {
+    $PythonExe = "python"
+} else {
+    $envDir = Split-Path -Parent $PythonExe
+    $env:PATH = "$envDir;$envDir\Library\bin;$envDir\Scripts;$env:PATH"
+}
+
+# Resolve the lerobot source folder so python -m lerobot.scripts.lerobot_record always finds lerobot.scripts
+$candidateDirs = @()
+if ($LeRobotDir -ne "") { $candidateDirs += $LeRobotDir }
+$candidateDirs += @(
+    "Z:\lerobot",
+    "\\c1staffhome1\STAFFHOME1\Kumars\lerobot",
+    (Join-Path $env:USERPROFILE "lerobot")
+)
+$resolvedSrc = ""
+foreach ($dir in $candidateDirs) {
+    $srcPath = Join-Path $dir "src"
+    if (Test-Path -Path (Join-Path $srcPath "lerobot\scripts\lerobot_record.py") -ErrorAction SilentlyContinue) {
+        $resolvedSrc = $srcPath
+        break
+    }
+}
+if ($resolvedSrc -ne "") {
+    if ($env:PYTHONPATH) {
+        $env:PYTHONPATH = "$resolvedSrc;$env:PYTHONPATH"
+    } else {
+        $env:PYTHONPATH = $resolvedSrc
+    }
+} elseif ($LeRobotDir -ne "") {
+    throw "Could not find src\lerobot\scripts\lerobot_record.py under -LeRobotDir '$LeRobotDir'."
+}
+
 $rows = @(Import-Csv $Schedule)
 if ($Root -eq "") { $Root = Join-Path $env:USERPROFILE ".cache\huggingface\lerobot\local\$Name" }
 $info = Join-Path $Root "meta\info.json"
@@ -62,12 +99,13 @@ while ($true) {
     if (Test-Path $info) { $cmd += "--resume=true" }
 
     if ($DryRun) {
-        Write-Host "DRY RUN: python $($cmd -join ' ')" -ForegroundColor DarkGray
+        Write-Host "DRY RUN (PYTHONPATH=$env:PYTHONPATH):" -ForegroundColor DarkGray
+        Write-Host "  $PythonExe $($cmd -join ' ')" -ForegroundColor DarkGray
         break
     }
     $answer = Read-Host "Place the objects for episode $done as listed, arm in start pose. Enter = record, q = quit"
     if ($answer -eq "q") { break }
-    & python @cmd
+    & $PythonExe @cmd
     $after = Get-Done
     if ($after -ne $done + $todo.Count) {
         Write-Host "Block $block ended with $($after - $done) of $($todo.Count) episodes saved (total $after)." -ForegroundColor Red
