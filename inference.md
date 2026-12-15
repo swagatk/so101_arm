@@ -10,7 +10,7 @@ Policies trained with the notebooks in this repository:
 | Notebook | Model repo (`--policy.path`) |
 |---|---|
 | `finetune_smolvla_so101_colab.ipynb` (first run, batch 8) | `swagatk/smolvla_so101_pick_place_task1` |
-| `finetune_smolvla_so101_kaggle.ipynb` (batch 32) | `swagatk/smolvla_so101_task1_bs32` |
+| `finetune_smolvla_so101_kaggle.ipynb` (batch 32, 100 episodes) | `swagatk/smolvla_so101_task1_100ep_bs32` |
 
 ---
 
