@@ -2,7 +2,7 @@
 #
 # Run in PowerShell from the so101_arm folder with the (lerobot) env active:
 #     powershell -ExecutionPolicy Bypass -File <path>\record_h5_v2.ps1 -Schedule <path>\recording_schedule_v2.csv
-# Options: -DryRun (print the commands, record nothing), -StopAfterRound N (stop when round N, 1-10, is complete).
+# Options: -DryRun (print the commands, record nothing), -StopAfterRound N (stop when round N, 1-10, is complete), -PlaySounds (enable spoken audio cues).
 #
 # Progress is read from the dataset itself (meta\info.json: total_episodes), so you can stop at any time and run the
 # script again: it continues at the next schedule row. One dataset, stored locally, never pushed by this script.
@@ -20,6 +20,7 @@ param(
     [string]$Root = "",
     [string]$LeRobotDir = "",
     [string]$PythonExe = "C:\ProgramData\anaconda3\envs\lerobot\python.exe",
+    [switch]$PlaySounds,
     [switch]$DryRun
 )
 $ErrorActionPreference = "Stop"
@@ -86,12 +87,13 @@ while ($true) {
             $r.'yellow cube', $r.'green cube', $r.'green tray', $r.'black tray')
     }
 
+    $playSoundsFlag = if ($PlaySounds) { "true" } else { "false" }
     $cmd = @("-m", "lerobot.scripts.lerobot_record",
         "--robot.type=so101_follower", "--robot.port=$FollowerPort", "--robot.id=my_so101_follower",
         "--robot.num_read_retries=40", "--robot.max_relative_target=$MaxRelativeTarget",
         "--robot.position_p_coefficient=12", "--robot.cameras=$cameras",
         "--teleop.type=so101_leader", "--teleop.port=$LeaderPort", "--teleop.id=my_so101_leader",
-        "--teleop.num_read_retries=20", "--display_data=false", "--play_sounds=false",
+        "--teleop.num_read_retries=20", "--display_data=false", "--play_sounds=$playSoundsFlag",
         "--dataset.repo_id=local/$Name", "--dataset.root=$Root", "--dataset.no_stamp=true",
         "--dataset.num_episodes=$($todo.Count)", "--dataset.episode_time_s=$EpisodeTimeS",
         "--dataset.reset_time_s=$ResetTimeS", "--dataset.single_task=$($row.instruction)",
