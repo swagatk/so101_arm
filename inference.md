@@ -63,6 +63,8 @@ python -m lerobot.scripts.lerobot_rollout `
   --inference.rtc.mode=guided `
   --inference.rtc.execution_horizon=10 `
   --inference.rtc.max_guidance_weight=10.0 `
+  --inference.queue_threshold=45 `
+  --inference.action_starvation_grace_s=5.0 `
   --robot.type=so101_follower `
   --robot.port=COM6 `
   --robot.id=my_so101_follower `
@@ -80,7 +82,7 @@ python -m lerobot.scripts.lerobot_rollout `
 - **`--rename_map`** maps the cameras to the names the policy was trained with. Keep it exactly as in training.
 - **`--task`** must be the same instruction as in the dataset.
 - **`--duration`**: seconds the policy runs. Afterwards the arm returns to its starting position.
-- **RTC (`--inference.*` lines):** without them, the arm stops for 0.5–1.0 s every time the policy makes a new prediction (about every 1.7 s). With `--inference.type=rtc` the next prediction is computed while the arm keeps moving. The `guided` mode works with ordinarily trained models according to LeRobot's RTC documentation, but **it has not yet been tested on this arm**. If it gives an error, remove the 4 `--inference.*` lines and report the message.
+- **RTC (`--inference.*` lines):** without them, the arm stops for 0.5–1.0 s every time the policy makes a new prediction (about every 1.7 s). With `--inference.type=rtc` the next prediction is computed while the arm keeps moving; `--inference.queue_threshold=45` refills earlier and `--inference.action_starvation_grace_s=5.0` prevents laptop GPU spikes (>1 s) from aborting the rollout. If RTC gives an error or feels sluggish, remove all 6 `--inference.*` lines to fall back to `--inference.type=sync`.
 
 ## 5. Option B: run and record video from both cameras
 
@@ -89,44 +91,49 @@ The `episodic` strategy runs a fixed number of attempts and saves each one as an
 ```powershell
 python -m lerobot.scripts.lerobot_rollout `
   --strategy.type=episodic `
-  --policy.path="swagatk/smolvla_so101_pick_place_task1" `
+  --policy.path="swagatk/smolvla_so101_task1_100ep_bs32" `
   --device=cuda `
   --inference.type=rtc `
   --inference.rtc.mode=guided `
   --inference.rtc.execution_horizon=10 `
   --inference.rtc.max_guidance_weight=10.0 `
+  --inference.queue_threshold=45 `
+  --inference.action_starvation_grace_s=5.0 `
   --robot.type=so101_follower `
   --robot.port=COM6 `
   --robot.id=my_so101_follower `
   --robot.num_read_retries=40 `
-  --robot.max_relative_target=10 `
+  --robot.max_relative_target=25 `
   --robot.position_p_coefficient=12 `
   --robot.cameras='{ top: {type: opencv, index_or_path: 2, width: 640, height: 480, fps: 30, fourcc: MJPG, backend: DSHOW}, wrist: {type: opencv, index_or_path: 1, width: 640, height: 480, fps: 30, fourcc: MJPG, backend: DSHOW} }' `
   --rename_map='{"observation.images.top": "observation.images.camera1", "observation.images.wrist": "observation.images.camera2"}' `
-  --dataset.repo_id=local/eval_smolvla_so101_task1 `
+  --dataset.repo_id=local/rollout_smolvla_so101_task1 `
   --dataset.single_task="Pick up the cube and place it in the green box" `
   --dataset.num_episodes=10 `
   --dataset.episode_time_s=45 `
   --dataset.reset_time_s=20 `
+  --dataset.streaming_encoding=true `
+  --dataset.encoder_threads=2 `
   --dataset.push_to_hub=false `
   --display_data=false `
-  --play_sounds=false
+  --play_sounds=true
 ```
 
+- **Start pose:** place the follower arm in its resting start pose before launching — LeRobot captures that initial pose on connect and returns to it automatically between episodes and on exit.
 - **Attempts:** `--dataset.num_episodes=10` attempts of up to `--dataset.episode_time_s=45` seconds each.
-- **Between attempts:** the arm returns to its starting position, and you have `--dataset.reset_time_s=20` seconds to put the cube somewhere new.
-- **Keyboard:**
+- **Between attempts:** the arm returns to its starting position, and you have `--dataset.reset_time_s=20` seconds to put the cube somewhere new. `--dataset.streaming_encoding=true` encodes camera frames into MP4 in real time during each attempt so episode saves are near-instant without writing temporary PNGs.
+- **Keyboard (captured globally on Windows — do not type `n`, `r`, or `q` in other apps during a rollout):**
 
   | Key | Action |
   |---|---|
-  | **→** (right arrow) | end the current attempt or the reset time early |
-  | **←** (left arrow) | discard the current attempt and record it again |
-  | **Esc** | stop the session |
+  | **→** (right arrow) or **`n`** | end the current attempt or the reset time early |
+  | **←** (left arrow) or **`r`** | discard the current attempt and record it again |
+  | **Esc** or **`q`** | stop the session |
 
-- **Where it is saved:** `%USERPROFILE%\.cache\huggingface\lerobot\local\eval_smolvla_so101_task1_<date>_<time>` (LeRobot adds the date and time to the name).
+- **Where it is saved:** `%USERPROFILE%\.cache\huggingface\lerobot\local\rollout_smolvla_so101_task1_<date>_<time>` (LeRobot adds the date and time to the name).
 - **Watch an attempt** (zero-based episode number) with VLC:
   ```powershell
-  python utilities\view_episode.py "$env:USERPROFILE\.cache\huggingface\lerobot\local\eval_smolvla_so101_task1_<date>_<time>" 0
+  python utilities\view_episode.py "$env:USERPROFILE\.cache\huggingface\lerobot\local\rollout_smolvla_so101_task1_<date>_<time>" 0
   ```
   You can also upload it (see [camera_setup.md](camera_setup.md)) and watch both cameras side by side in the [LeRobot dataset visualizer](https://huggingface.co/spaces/lerobot/visualize_dataset).
 - **Keep evaluation data separate:** never merge these episodes into the training dataset. They contain the policy's behaviour, not demonstrations.
