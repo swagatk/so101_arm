@@ -253,6 +253,41 @@ To only check a dataset, use `--check` instead of the new folder (exit code 3 if
 
 It stops with an error, and leaves no finished copy, if it cannot tell the cameras apart or if one video file holds both correct and swapped episodes. `camera_fix.json` in the new folder lists what was changed. Clips in `extracted_episodes\` are not copied, because they show the old camera names.
 
+### 5.5 Worked Example: Correct and Upload the 100-Episode Dataset
+In `swagatk/so101_pick_place_task1_100ep` the cameras are swapped in episodes 19–99, and episode 26 starts with the cube already gripped. These steps create `swagatk/so101_pick_place_task1_99ep_fixed`, the dataset used by the Kaggle notebook. The original is only read. Run all steps in the same PowerShell window, from the repository folder, with `(lerobot)` active.
+
+```powershell
+# 1. Folders
+$BASE  = "$HOME\.cache\huggingface\lerobot\swagatk"
+$SRC   = "$BASE\so101_pick_place_task1_100ep_original"
+$FIXED = "$BASE\so101_pick_place_task1_100ep_fixed"
+$FINAL = "$BASE\so101_pick_place_task1_99ep_fixed"
+
+# 2. Download the original (about 380 MB)
+python -c "from huggingface_hub import snapshot_download; snapshot_download('swagatk/so101_pick_place_task1_100ep', repo_type='dataset', local_dir=r'$SRC')"
+
+# 3. Fix the swapped cameras (the dry run should list episodes 19-99)
+python utilities\fix_swapped_cameras.py "$SRC" "$FIXED" --dry-run
+python utilities\fix_swapped_cameras.py "$SRC" "$FIXED"
+
+# 4. Remove episode 26 (should end with "Episodes: 99, Frames: 45481")
+python -m lerobot.scripts.lerobot_edit_dataset `
+  --repo_id swagatk/so101_pick_place_task1_100ep --root "$FIXED" `
+  --new_repo_id swagatk/so101_pick_place_task1_99ep_fixed --new_root "$FINAL" `
+  --operation.type delete_episodes --operation.episode_indices "[26]"
+
+# 5. Check: continue only if it says "Cameras correct in all 99 episodes checked."
+python utilities\fix_swapped_cameras.py "$FINAL" --check
+
+# 6. Upload (log in first with a Write token, see 6.1)
+python -c "from lerobot.datasets.lerobot_dataset import LeRobotDataset; LeRobotDataset('swagatk/so101_pick_place_task1_99ep_fixed', root=r'$FINAL').push_to_hub(private=False)"
+
+# 7. Confirm the upload (prints a commit ID and a file count)
+python -c "from huggingface_hub import HfApi; i = HfApi().dataset_info('swagatk/so101_pick_place_task1_99ep_fixed', revision='v3.0'); print(i.sha, len(i.siblings), 'files')"
+```
+
+If step 3 or 4 fails partway, delete only the folder it was creating (`$FIXED` or `$FINAL`) and run it again.
+
 ---
 
 ## 6. Upload Datasets to Hugging Face Hub
