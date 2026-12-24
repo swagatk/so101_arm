@@ -1,7 +1,9 @@
+import argparse
+
 import cv2
 import numpy as np
 
-# Update these indices if your overhead and wrist cameras are swapped
+# Default indices; use --top and --wrist if your overhead and wrist cameras are swapped
 TOP_INDEX = 2
 WRIST_INDEX = 1
 WIDTH, HEIGHT, FPS = 640, 480, 30
@@ -150,6 +152,13 @@ def run_cv2_preview(cap_top: cv2.VideoCapture, cap_wrist: cv2.VideoCapture) -> N
 
 
 def main() -> None:
+    global TOP_INDEX, WRIST_INDEX
+    parser = argparse.ArgumentParser(description="Show both cameras side by side")
+    parser.add_argument("--top", type=int, default=TOP_INDEX, help="Index of the overhead camera")
+    parser.add_argument("--wrist", type=int, default=WRIST_INDEX, help="Index of the wrist camera")
+    args = parser.parse_args()
+    TOP_INDEX, WRIST_INDEX = args.top, args.wrist
+
     cap_top = open_camera(TOP_INDEX, "Top")
     cap_wrist = open_camera(WRIST_INDEX, "Wrist")
 

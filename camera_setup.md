@@ -249,6 +249,8 @@ python utilities\fix_swapped_cameras.py "<dataset_dir>" "<new_dataset_dir>" --dr
 python utilities\fix_swapped_cameras.py "<dataset_dir>" "<new_dataset_dir>"
 ```
 
+To only check a dataset, use `--check` instead of the new folder (exit code 3 if episodes are swapped); `h5\record_h5_v2.ps1` does this after every block.
+
 It stops with an error, and leaves no finished copy, if it cannot tell the cameras apart or if one video file holds both correct and swapped episodes. `camera_fix.json` in the new folder lists what was changed. Clips in `extracted_episodes\` are not copied, because they show the old camera names.
 
 ---

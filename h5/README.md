@@ -13,7 +13,7 @@ Helper workflow for recording the 300-episode multi-task SO-101 dataset (`record
 
 ## Prerequisites
 
-1. Verify both external USB cameras and the laptop webcam are detected (`Status = OK`) and check `Top` / `Wrist` indices with `python .\utilities\preview_camera.py` from the `so101_arm` root (close the preview window afterward so both camera handles are released).
+1. Verify both external USB cameras and the laptop webcam are detected (`Status = OK`). The script opens the `Top` / `Wrist` preview itself (see [Camera Check](#camera-check)); close any other preview window first so the cameras are free.
 2. Ensure both arms (`my_so101_follower` on `COM6`, `my_so101_leader` on `COM7`) are clamped, powered on, and calibrated (see `..\README.md` and `..\camera_setup.md`).
 3. Keep the **PowerShell window focused** during recording so `pynput` captures `→`, `←`, and `ESC`.
 
@@ -121,6 +121,18 @@ powershell -NoProfile -ExecutionPolicy Bypass -File h5\record_h5_v2.ps1 `
    * Set the 4 cubes (`P1`–`P6`) and 2 trays (`C1`–`C3`) for the **first listed episode**, move the arm to the start pose via the leader arm, and press **`Enter`** (or **`q`** to quit before starting the block).
 3. Inside the block, LeRobot records the remaining episodes back-to-back with a `-ResetTimeS` pause between episodes (no reset pause after the final episode of the block — you place the next block's first layout at the script's `Enter = record, q = quit` prompt).
 4. Because progress comes directly from `meta\info.json`, you can quit (`q`) between blocks or stop after any round and re-run the exact same command later to continue automatically from the next unrecorded episode.
+
+---
+
+## Camera Check
+
+Windows can exchange the camera indices after a reconnect or restart. This happened in `so101_pick_place_task1_100ep`: 81 of 100 episodes have the two views swapped. The script therefore checks the cameras (except with `-DryRun`):
+
+1. **Existing episodes, at the start:** if the dataset already has episodes, all of them are checked.
+2. **Live preview, at the start:** the preview opens with the indices that will be used for recording. Close it with `q` and answer `y` only if **Top shows the overhead view and Wrist the gripper view**. If they are swapped, run the script again with `-TopIndex` and `-WristIndex` exchanged.
+3. **New episodes, after every block:** the check compares how much each picture moves (the overhead camera is fixed).
+
+If swapped episodes are found, recording stops and at most one block is affected. Do not delete them: `utilities\fix_swapped_cameras.py` writes a corrected copy (the script prints the command). Rename the old folder, give the corrected copy its name, and run the script again.
 
 ---
 

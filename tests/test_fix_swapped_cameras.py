@@ -164,3 +164,17 @@ def test_kaggle_notebook_check_finds_swapped_cameras(swapped_dataset):
         get_video_file_path=lambda e, key: f"videos/{key}/chunk-000/file-{rows[f'videos/{key}/file_index'][e]:03d}.mp4",
     )
     assert ns["swapped_episodes"](SimpleNamespace(root=swapped_dataset, fps=FPS, meta=meta)) == [2, 3, 4]
+
+
+@pytest.mark.parametrize("args, code", [([], 3), (["--from-episode", "2"], 3), (["--from-episode", "9"], 1)])
+def test_check_exit_codes(swapped_dataset, monkeypatch, args, code):
+    before = hashes(swapped_dataset)
+    monkeypatch.setattr(sys, "argv", ["fix", str(swapped_dataset), "--check", *args])
+    assert fix.main() == code
+    assert hashes(swapped_dataset) == before
+
+
+def test_check_passes_on_correct_dataset(tmp_path, monkeypatch):
+    src = make_dataset(tmp_path / "src", [[False, False]])
+    monkeypatch.setattr(sys, "argv", ["fix", str(src), "--check"])
+    assert fix.main() == 0

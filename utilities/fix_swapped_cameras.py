@@ -1,11 +1,14 @@
 """Make a corrected copy of a LeRobot v3 dataset in which some episodes have the top and wrist cameras swapped.
 
     python utilities/fix_swapped_cameras.py <dataset_dir> <new_dataset_dir> [--dry-run]
+    python utilities/fix_swapped_cameras.py <dataset_dir> --check [--from-episode N]
 
 The overhead (top) camera does not move, the wrist camera does. The script samples frames from both videos of every
 episode, finds the episodes whose fixed view is stored under "wrist", and exchanges their videos and image statistics.
 Whole video files are exchanged without re-encoding, so there is no quality loss. The source is only read. The copy is
 checked in the same way before it gets its final name.
+
+With --check nothing is written. Exit code: 0 = cameras correct, 3 = swapped episodes found, 1 = could not check.
 
 Needs av, numpy and pyarrow, which are part of the lerobot environment.
 """
@@ -26,6 +29,7 @@ import pyarrow.parquet as pq
 SAMPLE_POINTS = (0.0, 0.2, 0.35, 0.5, 0.65, 0.8, 0.99)  # Fractions of the episode
 PIXEL_TOLERANCE = 12  # Grey levels (0-255) within which a pixel counts as unchanged
 MIN_MARGIN = 0.1  # Smallest difference in unchanged-pixel share that decides which camera is fixed
+EXIT_SWAPPED = 3
 SKIP_DIRS = {"extracted_episodes", ".cache"}  # Clips made from the old videos; download cache
 
 
@@ -169,6 +173,36 @@ def write_corrected_copy(src: Path, dst: Path, swapped: set[int], exchange: dict
     stats_path.write_text(json.dumps(stats, indent=4), encoding="utf-8")
 
 
+def load_dataset(src: Path, top: str, wrist: str) -> tuple[dict, list[dict]]:
+    """Read info.json and the episodes, and check that this script can handle them."""
+    if not (src / "meta" / "info.json").is_file():
+        raise DatasetError(f"No meta/info.json in {src}")
+    info = json.loads((src / "meta" / "info.json").read_text(encoding="utf-8"))
+    if not str(info.get("codebase_version", "")).startswith("v3"):
+        raise DatasetError(f"Expected a LeRobot v3 dataset, found {info.get('codebase_version')}")
+    for key in (top, wrist):
+        if key not in info["features"]:
+            raise DatasetError(f"No camera {key} in this dataset")
+    episodes = load_episodes(src, top, wrist)
+    if len(episodes) != info["total_episodes"]:
+        raise DatasetError(f"info.json says {info['total_episodes']} episodes, the metadata has {len(episodes)}")
+    return info, episodes
+
+
+def check_dataset(src: Path, top: str, wrist: str, first: int = 0) -> list[int]:
+    """Return the swapped episodes, looking only at episode `first` and later. Writes nothing."""
+    info, episodes = load_dataset(src, top, wrist)
+    episodes = [e for e in episodes if e["episode_index"] >= first]
+    if not episodes:
+        raise DatasetError(f"No episodes from {first} on")
+    swapped, _ = find_swapped(src, info, episodes, top, wrist)
+    if swapped:
+        print(f"SWAPPED CAMERAS in {len(swapped)} of {len(episodes)} episodes checked: {swapped}")
+    else:
+        print(f"Cameras correct in all {len(episodes)} episodes checked.")
+    return swapped
+
+
 def fix_dataset(src: Path, dst: Path, top: str, wrist: str, dry_run: bool = False) -> list[int]:
     """Write a corrected copy of src to dst; return the episodes that were swapped."""
     src, dst = src.resolve(), dst.resolve()
@@ -176,18 +210,9 @@ def fix_dataset(src: Path, dst: Path, top: str, wrist: str, dry_run: bool = Fals
         raise DatasetError(f"{dst} already exists: choose a new folder.")
     if src == dst or src in dst.parents:
         raise DatasetError("The new folder must be outside the source dataset.")
-    info = json.loads((src / "meta" / "info.json").read_text(encoding="utf-8"))
-    if not str(info.get("codebase_version", "")).startswith("v3"):
-        raise DatasetError(f"Expected a LeRobot v3 dataset, found {info.get('codebase_version')}")
-    for key in (top, wrist):
-        if key not in info["features"]:
-            raise DatasetError(f"No camera {key} in this dataset")
+    info, episodes = load_dataset(src, top, wrist)
     if info["features"][top] != info["features"][wrist]:
         raise DatasetError("The cameras have different video settings, so files cannot simply be exchanged.")
-
-    episodes = load_episodes(src, top, wrist)
-    if len(episodes) != info["total_episodes"]:
-        raise DatasetError(f"info.json says {info['total_episodes']} episodes, the metadata has {len(episodes)}")
     print(f"Checking {len(episodes)} episodes...")
     swapped, margin = find_swapped(src, info, episodes, top, wrist)
     print(f"Swapped episodes ({len(swapped)}): {swapped}\nSmallest margin: {margin:.2f} (needs {MIN_MARGIN})")
@@ -220,12 +245,18 @@ def fix_dataset(src: Path, dst: Path, top: str, wrist: str, dry_run: bool = Fals
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("dataset_dir", type=Path, help="Dataset to correct (only read)")
-    parser.add_argument("new_dataset_dir", type=Path, help="New folder for the corrected copy")
+    parser.add_argument("new_dataset_dir", type=Path, nargs="?", help="New folder for the corrected copy")
     parser.add_argument("--top", default="observation.images.top", help="Key of the fixed camera")
     parser.add_argument("--wrist", default="observation.images.wrist", help="Key of the moving camera")
     parser.add_argument("--dry-run", action="store_true", help="Only report the swapped episodes")
+    parser.add_argument("--check", action="store_true", help="Only check; exit code 3 if episodes are swapped")
+    parser.add_argument("--from-episode", type=int, default=0, help="With --check: first episode to check")
     args = parser.parse_args()
+    if args.check == bool(args.new_dataset_dir):
+        parser.error("give either a new_dataset_dir or --check")
     try:
+        if args.check:
+            return EXIT_SWAPPED if check_dataset(args.dataset_dir, args.top, args.wrist, args.from_episode) else 0
         fix_dataset(args.dataset_dir, args.new_dataset_dir, args.top, args.wrist, args.dry_run)
     except DatasetError as exc:
         print(f"ERROR: {exc}", file=sys.stderr)
