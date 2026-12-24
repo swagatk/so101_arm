@@ -238,6 +238,19 @@ Verify frame and episode counts across the merged dataset before training:
 python -c "from lerobot.datasets.lerobot_dataset import LeRobotDataset; ds = LeRobotDataset('local/so101_merged'); print('Total frames:', len(ds), 'Episodes:', ds.num_episodes)"
 ```
 
+### 5.4 Fix Swapped Cameras (`utilities\fix_swapped_cameras.py`)
+If Windows exchanged the camera indices between sessions, some episodes have the wrist view stored as `top` and the overhead view as `wrist`. This script finds those episodes (the overhead camera does not move) and writes a corrected copy, without re-encoding. The original dataset is only read:
+
+```powershell
+# 1. Only report the swapped episodes
+python utilities\fix_swapped_cameras.py "<dataset_dir>" "<new_dataset_dir>" --dry-run
+
+# 2. Write the corrected copy
+python utilities\fix_swapped_cameras.py "<dataset_dir>" "<new_dataset_dir>"
+```
+
+It stops with an error, and leaves no finished copy, if it cannot tell the cameras apart or if one video file holds both correct and swapped episodes. `camera_fix.json` in the new folder lists what was changed. Clips in `extracted_episodes\` are not copied, because they show the old camera names.
+
 ---
 
 ## 6. Upload Datasets to Hugging Face Hub
