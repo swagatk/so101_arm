@@ -12,7 +12,8 @@ Policies trained with the notebooks in this repository:
 | Notebook | Model repo (`--policy.path`) |
 |---|---|
 | `finetune_smolvla_so101_colab.ipynb` (first run, batch 8) | `swagatk/smolvla_so101_pick_place_task1` |
-| `finetune_smolvla_so101_kaggle.ipynb` (batch 32, 100 episodes) | `swagatk/smolvla_so101_task1_100ep_bs32` |
+| `finetune_smolvla_so101_kaggle.ipynb` (batch 32, 100 episodes, cameras swapped in 81) | `swagatk/smolvla_so101_task1_100ep_bs32` |
+| `finetune_smolvla_so101_kaggle.ipynb` (batch 32, corrected 99 episodes; next run, not trained yet) | `swagatk/smolvla_so101_task1_99ep_fixed_bs32` |
 
 ---
 
@@ -46,7 +47,7 @@ Use the **same LeRobot version as for training** (0.7.1): `pip show lerobot`.
   | Policy | `--rename_map` |
   |---|---|
   | `smolvla_so101_task1_100ep_bs32` (trained on the swapped data) | `top` → `camera2`, `wrist` → `camera1` (reversed, as below) |
-  | Any policy trained on a corrected dataset | `top` → `camera1`, `wrist` → `camera2` (normal) |
+  | `smolvla_so101_task1_99ep_fixed_bs32` and any other policy trained on a corrected dataset | `top` → `camera1`, `wrist` → `camera2` (normal) |
 
 - **Calibration:** `--robot.id=my_so101_follower` must match the calibration file on this laptop.
 - **Safety:** clamp the arm to the desk, keep the workspace clear and keep a hand near the power switch, especially on the first run.

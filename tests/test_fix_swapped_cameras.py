@@ -5,6 +5,7 @@ import json
 import sys
 from fractions import Fraction
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 
@@ -149,3 +150,17 @@ def test_refuses_existing_or_nested_target(swapped_dataset, tmp_path):
         fix.fix_dataset(swapped_dataset, tmp_path / "new", TOP, WRIST)
     with pytest.raises(fix.DatasetError, match="outside"):
         fix.fix_dataset(swapped_dataset, swapped_dataset / "new", TOP, WRIST)
+
+
+def test_kaggle_notebook_check_finds_swapped_cameras(swapped_dataset):
+    """Step 4 of the Kaggle notebook reports the same episodes as this script."""
+    notebook = json.loads((Path(__file__).parents[1] / "finetune_smolvla_so101_kaggle.ipynb").read_text("utf-8"))
+    cell = next("".join(c["source"]) for c in notebook["cells"] if c["id"] == "k4-dataset")
+    ns = {}
+    exec(cell.split("camera_check = '''")[1].split("'''")[0], ns)
+    rows = pq.read_table(swapped_dataset / "meta/episodes/chunk-000/file-000.parquet").to_pydict()
+    meta = SimpleNamespace(
+        episodes=rows,
+        get_video_file_path=lambda e, key: f"videos/{key}/chunk-000/file-{rows[f'videos/{key}/file_index'][e]:03d}.mp4",
+    )
+    assert ns["swapped_episodes"](SimpleNamespace(root=swapped_dataset, fps=FPS, meta=meta)) == [2, 3, 4]
