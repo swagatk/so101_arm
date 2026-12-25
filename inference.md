@@ -13,7 +13,7 @@ Policies trained with the notebooks in this repository:
 |---|---|
 | `finetune_smolvla_so101_colab.ipynb` (first run, batch 8) | `swagatk/smolvla_so101_pick_place_task1` |
 | `finetune_smolvla_so101_kaggle.ipynb` (batch 32, 100 episodes, cameras swapped in 81) | `swagatk/smolvla_so101_task1_100ep_bs32` |
-| `finetune_smolvla_so101_kaggle.ipynb` (batch 32, corrected 99 episodes; next run, not trained yet) | `swagatk/smolvla_so101_task1_99ep_fixed_bs32` |
+| `finetune_smolvla_so101_kaggle.ipynb` (batch 32, corrected 99 episodes, 20,000 steps; **used in the commands below**) | `swagatk/smolvla_so101_task1_99ep_fixed_bs32` |
 
 ---
 
@@ -42,12 +42,12 @@ Use the **same LeRobot version as for training** (0.7.1): `pip show lerobot`.
 
 - **`--robot.port`** (`COM6` below): see [README.md, Step 4](README.md#step-4-find-the-usb-com-ports-for-follower-and-leader). Ports can change after reconnecting.
 - **Camera indices** (`top` = 2, `wrist` = 1 below): **before every session**, and after reconnecting a camera or restarting Windows, run `python utilities\preview_camera.py` and check that **Top shows the overhead view and Wrist shows the gripper view**. Windows can swap the indices. If they are swapped, exchange the two `index_or_path` numbers in the command. The top camera must be in the same place and at the same angle as during recording, and the lighting similar.
-- **Camera mapping (`--rename_map`):** in `so101_pick_place_task1_100ep` the two views are swapped in episodes 19–99 (81 of 100), so the current policy mostly saw the **wrist** view as `camera1` and the **overhead** view as `camera2`. The commands below therefore use a **reversed** mapping. This has not yet been tested on the arm: compare it with the normal mapping.
+- **Camera mapping (`--rename_map`):** it must match the data the policy was trained on. The commands below use the normal mapping. The older 100-episode policy needs the reversed one, because its training data had the two views swapped in episodes 19–99, so it mostly saw the **wrist** view as `camera1`. The reversed mapping has not been tested on the arm.
 
   | Policy | `--rename_map` |
   |---|---|
-  | `smolvla_so101_task1_100ep_bs32` (trained on the swapped data) | `top` → `camera2`, `wrist` → `camera1` (reversed, as below) |
-  | `smolvla_so101_task1_99ep_fixed_bs32` and any other policy trained on a corrected dataset | `top` → `camera1`, `wrist` → `camera2` (normal) |
+  | `smolvla_so101_task1_99ep_fixed_bs32` and any other policy trained on a corrected dataset | `top` → `camera1`, `wrist` → `camera2` (normal, as below) |
+  | `smolvla_so101_task1_100ep_bs32` (trained on the swapped data) | `top` → `camera2`, `wrist` → `camera1` (reversed) |
 
 - **Calibration:** `--robot.id=my_so101_follower` must match the calibration file on this laptop.
 - **Safety:** clamp the arm to the desk, keep the workspace clear and keep a hand near the power switch, especially on the first run.
@@ -67,7 +67,7 @@ Use the **same LeRobot version as for training** (0.7.1): `pip show lerobot`.
 ```powershell
 python -m lerobot.scripts.lerobot_rollout `
   --strategy.type=episodic `
-  --policy.path="swagatk/smolvla_so101_task1_100ep_bs32" `
+  --policy.path="swagatk/smolvla_so101_task1_99ep_fixed_bs32" `
   --device=cuda `
   --inference.type=rtc `
   --inference.rtc.mode=guided `
@@ -82,7 +82,7 @@ python -m lerobot.scripts.lerobot_rollout `
   --robot.max_relative_target=25 `
   --robot.position_p_coefficient=12 `
   --robot.cameras='{ top: {type: opencv, index_or_path: 2, width: 640, height: 480, fps: 30, fourcc: MJPG, backend: DSHOW}, wrist: {type: opencv, index_or_path: 1, width: 640, height: 480, fps: 30, fourcc: MJPG, backend: DSHOW} }' `
-  --rename_map='{"observation.images.top": "observation.images.camera2", "observation.images.wrist": "observation.images.camera1"}' `
+  --rename_map='{"observation.images.top": "observation.images.camera1", "observation.images.wrist": "observation.images.camera2"}' `
   --dataset.repo_id=local/rollout_so101_quick `
   --dataset.single_task="Pick up the cube and place it in the green box" `
   --dataset.num_episodes=1 `
@@ -99,7 +99,8 @@ python -m lerobot.scripts.lerobot_rollout `
 - **`--dataset.repo_id`**: the name after `local/` must start with `rollout_`, otherwise LeRobot 0.7.1 stops with an error.
 - **`--dataset.single_task`** is the instruction given to the policy, and must be the same as in the training dataset.
 - **`--rename_map`**: see [section 2](#2-check-the-hardware-settings).
-- **To use an earlier checkpoint**, add its step tag, for example `--policy.pretrained_revision=010000`.
+- **To use an earlier checkpoint**, add its step tag, for example `--policy.pretrained_revision=015000` (steps 10,000 to 20,000 are kept, every 1,000).
+- **Private model:** the model repo is private, so log in to Hugging Face on the laptop first (see [camera_setup.md, section 6.1](camera_setup.md#61-log-in-with-a-hugging-face-write-token)).
 - **RTC (`--inference.*` lines):** the next prediction is computed while the arm keeps moving. Without them, the arm stops for 0.5–1.0 s at every prediction (about every 1.7 s).
   - `execution_horizon` must be larger than the prediction delay in steps (delay in seconds × 30). At about 0.6 s the delay is about 18 steps, so the earlier value of `10` gave no direct smoothing where the new prediction takes over; `30` does.
   - `queue_threshold=45` refills earlier, and `action_starvation_grace_s=5.0` prevents laptop GPU spikes (>1 s) from aborting the rollout.
@@ -115,7 +116,7 @@ The same command with more attempts. Each one is saved as an episode of a LeRobo
 ```powershell
 python -m lerobot.scripts.lerobot_rollout `
   --strategy.type=episodic `
-  --policy.path="swagatk/smolvla_so101_task1_100ep_bs32" `
+  --policy.path="swagatk/smolvla_so101_task1_99ep_fixed_bs32" `
   --device=cuda `
   --inference.type=rtc `
   --inference.rtc.mode=guided `
@@ -130,7 +131,7 @@ python -m lerobot.scripts.lerobot_rollout `
   --robot.max_relative_target=25 `
   --robot.position_p_coefficient=12 `
   --robot.cameras='{ top: {type: opencv, index_or_path: 2, width: 640, height: 480, fps: 30, fourcc: MJPG, backend: DSHOW}, wrist: {type: opencv, index_or_path: 1, width: 640, height: 480, fps: 30, fourcc: MJPG, backend: DSHOW} }' `
-  --rename_map='{"observation.images.top": "observation.images.camera2", "observation.images.wrist": "observation.images.camera1"}' `
+  --rename_map='{"observation.images.top": "observation.images.camera1", "observation.images.wrist": "observation.images.camera2"}' `
   --dataset.repo_id=local/rollout_smolvla_so101_task1 `
   --dataset.single_task="Pick up the cube and place it in the green box" `
   --dataset.num_episodes=10 `
