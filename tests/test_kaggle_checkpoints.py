@@ -148,3 +148,42 @@ def test_prune_local_keeps_newest_complete(env, tmp_path):
     (root / "last").symlink_to("000003")
     ns["prune_local_checkpoints"](root)
     assert sorted(p.name for p in root.iterdir()) == ["000002", "000003", "000004", "last"]
+
+
+@pytest.fixture
+def fp32_make_policy(env, tmp_path):
+    """make_policy as patched by the notebook, on top of a loader that rounds to bfloat16 as LeRobot does for SmolVLA."""
+    torch = pytest.importorskip("torch")
+    safetensors_torch = pytest.importorskip("safetensors.torch")
+
+    def make_policy(cfg=None, pretrained_path=None):
+        policy = torch.nn.Linear(3, 2).to(torch.bfloat16)
+        if pretrained_path is not None:
+            policy.load_state_dict(safetensors_torch.load_file(pretrained_path / "model.safetensors"))
+        return policy
+
+    lerobot, scripts, train = (types.ModuleType(n) for n in ("lerobot", "lerobot.scripts", "lerobot.scripts.lerobot_train"))
+    lerobot.scripts, scripts.lerobot_train = scripts, train
+    train.make_policy = make_policy
+    train.main = lambda: pytest.fail("importing the script must not start training")
+    with pytest.MonkeyPatch.context() as mp:
+        for module in (lerobot, scripts, train):
+            mp.setitem(sys.modules, module.__name__, module)
+        exec(env[0]["FP32_TRAIN_SCRIPT"], {"__name__": "__mp_main__"})  # as in a data loading worker
+    return train.make_policy, torch, safetensors_torch.save_file
+
+
+def test_fp32_script_converts_a_fresh_policy(fp32_make_policy):
+    make_policy, torch, _ = fp32_make_policy
+    assert {p.dtype for p in make_policy(cfg=None).parameters()} == {torch.float32}
+
+
+def test_fp32_script_restores_exact_weights_on_resume(fp32_make_policy, tmp_path):
+    make_policy, torch, save_file = fp32_make_policy
+    saved = {"weight": torch.full((2, 3), 0.1234567), "bias": torch.tensor([1.0001, -3.0003])}
+    save_file(saved, tmp_path / "model.safetensors")
+    assert not torch.equal(saved["weight"], saved["weight"].bfloat16().float())  # rounding would be visible
+    policy = make_policy(cfg=None, pretrained_path=tmp_path)
+    for name, value in saved.items():
+        assert torch.equal(policy.state_dict()[name], value)
+    assert all(p.requires_grad for p in policy.parameters())
