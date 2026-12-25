@@ -100,7 +100,6 @@ python -m lerobot.scripts.lerobot_rollout `
 - **`--dataset.single_task`** is the instruction given to the policy, and must be the same as in the training dataset.
 - **`--rename_map`**: see [section 2](#2-check-the-hardware-settings).
 - **To use an earlier checkpoint**, add its step tag, for example `--policy.pretrained_revision=015000` (steps 10,000 to 20,000 are kept, every 1,000).
-- **Private model:** the model repo is private, so log in to Hugging Face on the laptop first (see [camera_setup.md, section 6.1](camera_setup.md#61-log-in-with-a-hugging-face-write-token)).
 - **RTC (`--inference.*` lines):** the next prediction is computed while the arm keeps moving. Without them, the arm stops for 0.5–1.0 s at every prediction (about every 1.7 s).
   - `execution_horizon` must be larger than the prediction delay in steps (delay in seconds × 30). At about 0.6 s the delay is about 18 steps, so the earlier value of `10` gave no direct smoothing where the new prediction takes over; `30` does.
   - `queue_threshold=45` refills earlier, and `action_starvation_grace_s=5.0` prevents laptop GPU spikes (>1 s) from aborting the rollout.
